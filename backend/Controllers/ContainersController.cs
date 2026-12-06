@@ -359,5 +359,63 @@ namespace backend.Controllers
 
             return Ok(new { message = "Container full operational lifecycle successfully automated!", data = finalContainer });
         }
+
+        // POST: api/containers/reset-system (Reset everything for fresh live demo)
+        [HttpPost("reset-system")]
+        public async Task<IActionResult> ResetSystem()
+        {
+            // 1. Reset all containers to initial Intake status
+            var containers = await _context.Containers.ToListAsync();
+            foreach (var c in containers)
+            {
+                c.Status = "MANIFEST_INGESTED";
+                c.PriorityScore = null;
+                c.RiskLevel = null;
+                c.ExpectedDwellHours = null;
+                c.AssignedTerminalID = null;
+                c.AssignedYardSlot = null;
+                c.AssignedWarehouseID = null;
+                c.AssignedVehicleID = null;
+                c.OptimalRoute = null;
+                c.TotalRouteDistanceKm = null;
+            }
+
+            // 2. Free all Yard Slots
+            var yardSlots = await _context.YardSlots.ToListAsync();
+            foreach (var ys in yardSlots)
+            {
+                ys.IsOccupied = false;
+                ys.ContainerID = null;
+            }
+
+            // 3. Reset all Vehicles to Available
+            var vehicles = await _context.Vehicles.ToListAsync();
+            foreach (var v in vehicles)
+            {
+                v.Status = "Available";
+            }
+
+            // 4. Reset Terminal & Warehouse loads
+            var terminals = await _context.Terminals.ToListAsync();
+            foreach (var t in terminals)
+            {
+                t.CurrentLoad = 0;
+            }
+
+            var warehouses = await _context.Warehouses.ToListAsync();
+            foreach (var w in warehouses)
+            {
+                w.CurrentLoad = 0;
+            }
+
+            // 5. Clear runtime histories
+            if (await _context.ContainerHistory.AnyAsync())
+            {
+                _context.ContainerHistory.RemoveRange(_context.ContainerHistory);
+            }
+
+            await _context.SaveChangesAsync();
+            return Ok(new { message = "Full system state successfully reset for live demo." });
+        }
     }
 }
