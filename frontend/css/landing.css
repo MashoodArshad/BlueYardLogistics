@@ -1,23 +1,37 @@
 /* ============================================================
-   BLUE YARD LOGISTICS — Cinematic Maritime Landing
-   Premium Enterprise Visual Experience
+   BLUE YARD LOGISTICS — High-Contrast Monochrome Landing Style
+   High-Visibility Live Background + Executive Crisp Solid UI
    ============================================================ */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
 :root {
-    --navy-deepest: #050E1F;
-    --navy-deep: #0A1A33;
-    --navy-mid: #15284A;
-    --navy-light: #2A4668;
-    --accent-sky: #4A90D4;
-    --accent-glow: #7FB6E0;
-    --text-white: #F0F4F8;
-    --text-soft: rgba(240, 244, 248, 0.72);
-    --text-muted: rgba(240, 244, 248, 0.48);
-    --glass-bg: rgba(10, 26, 51, 0.55);
-    --glass-border: rgba(240, 244, 248, 0.08);
-    --glass-strong: rgba(10, 26, 51, 0.78);
+    /* Pure Monochrome Palette */
+    --bg-canvas: #09090B;      /* Jet Black */
+    --bg-surface: #121214;     /* Deep Neutral Grey */
+    --bg-card: #18181B;        /* Cool Charcoal */
+    --bg-muted: #27272A;       /* Border/Muted Grey */
+    
+    /* Extreme Contrast Accents */
+    --accent: #FFFFFF;         /* Solid White is the Accent */
+    --accent-hover: #F4F4F5;
+    --accent-dark: #000000;
+    --border: #27272A;
+    --border-strong: #3F3F46;
+
+    /* Typographical Hierarchy */
+    --text-white: #FFFFFF;
+    --text-primary: #F4F4F5;
+    --text-secondary: #A1A1AA;
+    --text-muted: #71717A;
+    --text-dim: #52525B;
+
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+
+    --shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
+    --t: 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 *, *::before, *::after {
@@ -33,148 +47,100 @@ html {
 
 body {
     font-family: 'Inter', -apple-system, sans-serif;
-    background: var(--navy-deepest);
-    color: var(--text-white);
+    background: var(--bg-canvas);
+    color: var(--text-primary);
     overflow-x: hidden;
 }
 
-/* ============================================
-   CINEMATIC MARITIME SCENE
-   ============================================ */
+/* ============================================================
+   CINEMATIC MARITIME BACKGROUND (100% CLEAR VISIBILITY)
+   ============================================================ */
 .scene {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
+    top: 0; left: 0; width: 100vw; height: 100vh;
     overflow: hidden;
     z-index: 1;
 }
 
-/* --- Sky Atmosphere --- */
+/* Sky - High Contrast Charcoal to Light Grey */
 .scene-sky {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 70%;
+    top: 0; left: 0; width: 100%; height: 70%;
     background: linear-gradient(
         180deg,
-        #0A1A33 0%,
-        #15284A 35%,
-        #1E3658 60%,
-        #2A4668 85%,
-        #3B5A82 100%
+        #09090B 0%,
+        #121214 40%,
+        #27272A 75%,
+        #3F3F46 100-percent
     );
 }
 
+/* Atmospheric Sun Glow (Bright White behind ship) */
 .scene-sky::before {
     content: '';
     position: absolute;
-    top: 15%;
-    right: 15%;
-    width: 180px;
-    height: 180px;
-    background: radial-gradient(circle, rgba(255, 220, 180, 0.25) 0%, transparent 70%);
+    top: 20%; right: 20%;
+    width: 250px; height: 250px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, transparent 70%);
     border-radius: 50%;
     filter: blur(20px);
-    animation: sunGlow 20s ease-in-out infinite;
 }
 
-@keyframes sunGlow {
-    0%, 100% { opacity: 0.6; transform: scale(1); }
-    50% { opacity: 0.9; transform: scale(1.08); }
-}
-
-/* --- Atmospheric Haze --- */
+/* Subtle Vignette - Left light so ship is 100% clear */
 .scene-haze {
     position: absolute;
-    bottom: 42%;
-    left: 0;
-    width: 100%;
-    height: 180px;
+    bottom: 42%; left: 0; width: 100%; height: 180px;
     background: linear-gradient(
         180deg,
         transparent 0%,
-        rgba(200, 215, 235, 0.08) 50%,
-        rgba(42, 70, 104, 0.4) 100%
+        rgba(9, 9, 11, 0.5) 100%
     );
-    filter: blur(3px);
 }
 
-/* --- Distant Horizon Buildings --- */
+/* Horizon Buildings - Sharp Silhouette */
 .scene-horizon {
     position: absolute;
-    bottom: 32%;
-    left: 0;
-    width: 100%;
-    height: 160px;
-    opacity: 0.65;
-    animation: parallaxSlow 90s linear infinite;
+    bottom: 32%; left: 0; width: 100%; height: 160px;
+    opacity: 0.65; /* Increased opacity for high visibility */
 }
 
-@keyframes parallaxSlow {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-40px); }
-}
-
-/* --- Port Cranes --- */
+/* Port Cranes - Solid Sharp Outline */
 .scene-cranes {
     position: absolute;
-    bottom: 26%;
-    left: 0;
-    width: 100%;
-    height: 280px;
-    opacity: 0.85;
-}
-
-.crane {
-    animation: craneSubtle 8s ease-in-out infinite;
-}
-
-.crane-1 { animation-delay: 0s; }
-.crane-2 { animation-delay: 2s; }
-.crane-3 { animation-delay: 4s; }
-.crane-4 { animation-delay: 1s; }
-
-@keyframes craneSubtle {
-    0%, 100% { transform: translateX(0); }
-    50% { transform: translateX(2px); }
+    bottom: 26%; left: 0; width: 100%; height: 280px;
+    opacity: 0.75; /* Made highly visible */
 }
 
 .crane-cable {
-    animation: cableSwing 6s ease-in-out infinite;
+    animation: cableSwing 8s ease-in-out infinite;
     transform-origin: top center;
 }
 
 @keyframes cableSwing {
     0%, 100% { transform: rotate(0deg); }
-    50% { transform: rotate(1deg); }
+    50% { transform: rotate(0.4deg); }
 }
 
 .crane-container {
-    animation: containerMove 8s ease-in-out infinite;
+    animation: containerMove 10s ease-in-out infinite;
 }
 
 @keyframes containerMove {
     0%, 100% { transform: translateY(0); }
-    30% { transform: translateY(-30px); }
-    60% { transform: translateY(-30px); }
+    40%, 60% { transform: translateY(-20px); }
 }
 
-/* --- Container Stacks --- */
+/* Container Stacks on Docks - Solid & Clear */
 .scene-containers {
     position: absolute;
-    bottom: 24%;
-    left: 0;
-    width: 100%;
-    height: 180px;
-    opacity: 0.9;
+    bottom: 24%; left: 0; width: 100%; height: 180px;
+    opacity: 0.8; /* Made highly visible */
 }
 
-/* --- Moving Vessel --- */
+/* Moving Cargo Ship (100% Clear & Vivid Silhouette) */
 .scene-vessel {
     position: absolute;
+<<<<<<< Updated upstream
     bottom: 30%;
     left: -500px;
     width: 500px;
@@ -182,123 +148,88 @@ body {
     opacity: 0.95;
     animation: vesselSail 25s linear infinite;
     filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.4));
+=======
+    bottom: 30%; left: -500px;
+    width: 480px; height: 180px;
+    opacity: 1.0 !important; /* 100% OPAQUE AND VISIBLE */
+    animation: vesselSail 25s linear infinite;
+    filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.6));
+>>>>>>> Stashed changes
 }
 
 @keyframes vesselSail {
-    0% { left: -500px; transform: translateY(0); }
-    5% { transform: translateY(-2px); }
-    10% { transform: translateY(0); }
-    15% { transform: translateY(-2px); }
-    100% { left: 110vw; transform: translateY(0); }
+    0% { left: -500px; }
+    100% { left: 110vw; }
 }
 
-.vessel-light {
-    animation: lightBlink 2s ease-in-out infinite;
-}
-
-@keyframes lightBlink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
-}
-
-/* --- Water Surface --- */
+/* Ocean Base (Solid Dark Liquid with Crisp Wave highlights) */
 .scene-water {
     position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 30%;
+    bottom: 0; left: 0; width: 100%; height: 30%;
     background: linear-gradient(
         180deg,
-        #1E3658 0%,
-        #15284A 40%,
-        #0A1A33 100%
+        #121214 0%,
+        #09090B 60%,
+        #000000 100%
     );
     overflow: hidden;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .water-wave {
     position: absolute;
-    left: 0;
-    width: 200%;
-    height: 100%;
+    left: 0; width: 200%; height: 100%;
     background: repeating-linear-gradient(
         90deg,
         transparent,
-        transparent 100px,
-        rgba(127, 182, 224, 0.04) 100px,
-        rgba(127, 182, 224, 0.04) 200px
+        transparent 120px,
+        rgba(255, 255, 255, 0.03) 120px,
+        rgba(255, 255, 255, 0.03) 240px; /* High contrast wave lines */
     );
 }
 
-.wave-1 {
-    top: 10%;
-    animation: waveMove1 15s linear infinite;
-    opacity: 0.6;
-}
+.wave-1 { top: 10%; animation: waveMove 18s linear infinite; opacity: 0.9; }
+.wave-2 { top: 25%; animation: waveMove 26s linear infinite reverse; opacity: 0.7; }
+.wave-3 { top: 40%; animation: waveMove 34s linear infinite; opacity: 0.5; }
 
-.wave-2 {
-    top: 25%;
-    animation: waveMove2 22s linear infinite;
-    opacity: 0.5;
-    background-size: 150px 100%;
-}
-
-.wave-3 {
-    top: 40%;
-    animation: waveMove1 30s linear infinite reverse;
-    opacity: 0.4;
-}
-
-@keyframes waveMove1 {
+@keyframes waveMove {
     0% { transform: translateX(0); }
-    100% { transform: translateX(-200px); }
+    100% { transform: translateX(-240px); }
 }
 
-@keyframes waveMove2 {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-150px); }
-}
-
-/* --- Dark Overlay for Legibility --- */
+/* Subtle Gradient Overlay - Keeps background clear but UI highly readable */
 .scene-overlay {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    top: 0; left: 0; width: 100%; height: 100%;
     background: linear-gradient(
         180deg,
-        rgba(5, 14, 31, 0.4) 0%,
-        rgba(5, 14, 31, 0.15) 40%,
-        rgba(5, 14, 31, 0.55) 100%
+        rgba(0, 0, 0, 0.5) 0%,
+        rgba(0, 0, 0, 0.1) 40%,
+        rgba(0, 0, 0, 0.55) 100%
     );
     pointer-events: none;
 }
 
 /* ============================================
-   NAVIGATION
+   SOLID MONOCHROME NAVIGATION
    ============================================ */
 .landing-nav {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
+    top: 0; left: 0; right: 0;
     z-index: 100;
-    padding: 20px 48px;
+    padding: 24px 48px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     background: transparent;
-    transition: all 400ms cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 300ms ease;
 }
 
 .landing-nav.scrolled {
-    background: rgba(10, 26, 51, 0.88);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    background: var(--bg-canvas);
     padding: 14px 48px;
-    border-bottom: 1px solid var(--glass-border);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
 }
 
 .nav-brand {
@@ -308,18 +239,16 @@ body {
 }
 
 .nav-logo-mark {
-    width: 34px;
-    height: 34px;
-    background: linear-gradient(135deg, #2A66A8, #4A90D4);
-    border-radius: 7px;
+    width: 32px; height: 32px;
+    background: var(--text-white);
+    border-radius: var(--radius-sm);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
-    font-size: 12px;
-    font-weight: 800;
+    color: var(--bg-canvas);
+    font-size: 11px;
+    font-weight: 900;
     letter-spacing: -0.5px;
-    box-shadow: 0 4px 14px rgba(74, 144, 212, 0.35);
 }
 
 .nav-brand-text {
@@ -331,14 +260,14 @@ body {
 .nav-brand-title {
     font-size: 13px;
     font-weight: 800;
-    letter-spacing: 1.4px;
+    letter-spacing: 1px;
     color: var(--text-white);
 }
 
 .nav-brand-sub {
     font-size: 9px;
     font-weight: 600;
-    letter-spacing: 2.4px;
+    letter-spacing: 2px;
     color: var(--text-muted);
     margin-top: 2px;
 }
@@ -350,12 +279,12 @@ body {
 }
 
 .nav-links a {
-    color: var(--text-soft);
+    color: var(--text-secondary);
     text-decoration: none;
     font-size: 13px;
     font-weight: 500;
-    letter-spacing: 0.3px;
-    transition: color 200ms;
+    letter-spacing: 0.2px;
+    transition: color var(--t);
 }
 
 .nav-links a:hover {
@@ -365,30 +294,29 @@ body {
 .nav-cta {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 9px 18px;
-    background: rgba(240, 244, 248, 0.08);
-    border: 1px solid var(--glass-border);
-    border-radius: 7px;
+    gap: 6px;
+    padding: 8px 16px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
     color: var(--text-white);
     text-decoration: none;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.3px;
-    backdrop-filter: blur(12px);
-    transition: all 250ms;
+    transition: all var(--t);
 }
 
-.nav-cta i { width: 13px; height: 13px; }
+.nav-cta i { width: 13px; height: 13px; stroke-width: 2.25; }
 
 .nav-cta:hover {
-    background: rgba(74, 144, 212, 0.25);
-    border-color: var(--accent-sky);
+    background: var(--text-white);
+    color: var(--bg-canvas);
+    border-color: var(--text-white);
     transform: translateY(-1px);
 }
 
 /* ============================================
-   HERO SECTION
+   HERO CONTENT
    ============================================ */
 .hero {
     position: relative;
@@ -397,7 +325,7 @@ body {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 100px 80px 60px;
+    padding: 110px 80px 60px;
     max-width: 1400px;
 }
 
@@ -405,337 +333,245 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 7px 14px;
-    background: rgba(74, 144, 212, 0.12);
-    border: 1px solid rgba(74, 144, 212, 0.3);
+    padding: 6px 12px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
     border-radius: 20px;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 1.2px;
-    color: var(--accent-glow);
+    letter-spacing: 1px;
+    color: var(--text-primary);
     width: fit-content;
-    margin-bottom: 28px;
-    backdrop-filter: blur(10px);
-    animation: fadeInUp 800ms ease-out;
+    margin-bottom: 24px;
 }
 
 .hero-badge-dot {
-    width: 7px;
-    height: 7px;
+    width: 6px; height: 6px;
     border-radius: 50%;
-    background: #22D47F;
-    box-shadow: 0 0 10px #22D47F;
-    animation: heroPulse 2s ease-in-out infinite;
-}
-
-@keyframes heroPulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.4; }
+    background: var(--text-muted);
 }
 
 .hero-headline {
-    font-size: clamp(42px, 6vw, 76px);
+    font-size: clamp(38px, 5.5vw, 68px);
     font-weight: 800;
-    line-height: 1.05;
-    letter-spacing: -2px;
+    line-height: 1.1;
+    letter-spacing: -1.5px;
     color: var(--text-white);
     margin-bottom: 24px;
-    animation: fadeInUp 900ms ease-out 100ms both;
+    text-shadow: 0 4px 12px rgba(0,0,0,0.5); /* Text drop shadow for safety */
 }
 
 .hero-headline-accent {
-    background: linear-gradient(135deg, #7FB6E0 0%, #4A90D4 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    font-weight: 800;
+    color: var(--text-muted);
 }
 
 .hero-subline {
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 400;
     line-height: 1.6;
-    color: var(--text-soft);
-    max-width: 620px;
-    margin-bottom: 40px;
-    animation: fadeInUp 900ms ease-out 200ms both;
+    color: var(--text-secondary);
+    max-width: 600px;
+    margin-bottom: 36px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.4);
 }
 
 .hero-actions {
     display: flex;
-    gap: 14px;
-    margin-bottom: 70px;
-    animation: fadeInUp 900ms ease-out 300ms both;
+    gap: 12px;
+    margin-bottom: 60px;
 }
 
 .btn-hero {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 14px 26px;
-    border-radius: 8px;
-    font-size: 13.5px;
+    padding: 12px 24px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
     font-weight: 600;
-    letter-spacing: 0.3px;
     text-decoration: none;
-    transition: all 280ms cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all var(--t);
     cursor: pointer;
     border: none;
     font-family: inherit;
 }
 
-.btn-hero i { width: 15px; height: 15px; }
+.btn-hero i { width: 14px; height: 14px; stroke-width: 2.25; }
 
 .btn-hero-primary {
-    background: linear-gradient(135deg, #2A66A8, #4A90D4);
-    color: white;
-    box-shadow: 0 6px 24px rgba(74, 144, 212, 0.35);
+    background: var(--text-white);
+    color: var(--bg-canvas);
+    box-shadow: 0 4px 12px rgba(255,255,255,0.1);
 }
 
 .btn-hero-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 32px rgba(74, 144, 212, 0.5);
+    background: var(--accent-hover);
+    transform: translateY(-1px);
 }
 
 .btn-hero-ghost {
-    background: rgba(240, 244, 248, 0.06);
-    border: 1px solid var(--glass-border);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
     color: var(--text-white);
-    backdrop-filter: blur(10px);
 }
 
 .btn-hero-ghost:hover {
-    background: rgba(240, 244, 248, 0.12);
-    border-color: rgba(240, 244, 248, 0.2);
+    background: var(--bg-hover);
+    border-color: var(--border-strong);
 }
 
-/* --- Live Operations Floating Card --- */
+/* Live Telemetry Card (Pure Monochrome Console) */
 .live-ops-card {
-    width: 380px;
-    background: var(--glass-strong);
-    border: 1px solid var(--glass-border);
-    border-radius: 12px;
-    padding: 22px;
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
-    animation: fadeInUp 1000ms ease-out 500ms both;
+    width: 360px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    box-shadow: var(--shadow);
 }
 
 .live-ops-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 18px;
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--glass-border);
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
 }
 
 .live-ops-title {
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 1.3px;
-    color: var(--text-muted);
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.8px; color: var(--text-muted);
 }
 
 .live-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #22D47F;
-    box-shadow: 0 0 10px #22D47F;
-    animation: heroPulse 2s ease-in-out infinite;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--text-white);
 }
 
 .live-ops-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+    display: flex; flex-direction: column; gap: 12px;
 }
 
-.live-ops-item {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
+.live-ops-item { display: flex; flex-direction: column; gap: 4px; }
 .live-ops-label {
-    font-size: 10.5px;
-    font-weight: 600;
-    color: var(--text-muted);
-    letter-spacing: 0.4px;
+    font-size: 10px; font-weight: 700;
+    color: var(--text-muted); letter-spacing: 0.3px;
     text-transform: uppercase;
 }
 
 .live-ops-value {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-white);
-    font-variant-numeric: tabular-nums;
+    font-size: 12.5px; font-weight: 600; color: var(--text-white);
 }
 
-.value-accent { color: var(--accent-glow); }
-.value-green { color: #22D47F; }
+.value-accent { color: var(--text-primary); }
 
 .live-ops-bar {
-    width: 100%;
-    height: 3px;
-    background: rgba(240, 244, 248, 0.1);
-    border-radius: 2px;
-    overflow: hidden;
-    margin-top: 2px;
+    width: 100%; height: 3px;
+    background: var(--border); border-radius: 2px;
+    overflow: hidden; margin-top: 2px;
 }
 
 .live-ops-bar-fill {
     height: 100%;
-    background: linear-gradient(90deg, #4A90D4, #7FB6E0);
+    background: var(--text-white);
     border-radius: 2px;
-    transition: width 1500ms ease-out;
-}
-
-@keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(24px); }
-    to { opacity: 1; transform: translateY(0); }
 }
 
 /* ============================================
-   CAPABILITIES SECTION
+   CAPABILITIES SECTION (Pure Monochrome Slate)
    ============================================ */
 .capabilities {
-    position: relative;
-    z-index: 10;
-    background: linear-gradient(180deg, rgba(5, 14, 31, 0.85) 0%, var(--navy-deepest) 100%);
-    padding: 120px 48px;
-    backdrop-filter: blur(2px);
+    position: relative; z-index: 10;
+    background: var(--bg-canvas);
+    border-top: 1px solid var(--border);
+    padding: 100px 48px;
 }
 
-.capabilities-inner {
-    max-width: 1200px;
-    margin: 0 auto;
-}
-
+.capabilities-inner { max-width: 1200px; margin: 0 auto; }
 .section-eyebrow {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    color: var(--accent-glow);
-    margin-bottom: 16px;
+    font-size: 10.5px; font-weight: 700;
+    letter-spacing: 1.5px; color: var(--text-muted);
+    margin-bottom: 14px;
 }
 
 .section-title {
-    font-size: clamp(32px, 4vw, 48px);
-    font-weight: 800;
-    line-height: 1.15;
-    letter-spacing: -1.2px;
-    color: var(--text-white);
-    margin-bottom: 20px;
-    max-width: 780px;
+    font-size: clamp(28px, 3.5vw, 42px);
+    font-weight: 800; line-height: 1.15;
+    letter-spacing: -1px; color: var(--text-white);
+    margin-bottom: 16px; max-width: 700px;
 }
 
 .section-subtitle {
-    font-size: 16px;
-    line-height: 1.6;
-    color: var(--text-soft);
-    max-width: 640px;
-    margin-bottom: 60px;
+    font-size: 15px; line-height: 1.6;
+    color: var(--text-secondary); max-width: 600px;
+    margin-bottom: 50px;
 }
 
 .capabilities-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
 }
 
 .capability-card {
-    padding: 28px;
-    background: rgba(240, 244, 248, 0.025);
-    border: 1px solid var(--glass-border);
-    border-radius: 10px;
-    transition: all 300ms;
-    backdrop-filter: blur(8px);
+    padding: 24px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    transition: all var(--t);
 }
 
 .capability-card:hover {
-    background: rgba(240, 244, 248, 0.05);
-    border-color: rgba(74, 144, 212, 0.3);
-    transform: translateY(-4px);
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
 }
 
 .capability-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 8px;
-    background: linear-gradient(135deg, rgba(74, 144, 212, 0.15), rgba(42, 102, 168, 0.08));
-    border: 1px solid rgba(74, 144, 212, 0.2);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--accent-glow);
-    margin-bottom: 18px;
+    width: 36px; height: 36px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-muted);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-white); margin-bottom: 16px;
 }
 
-.capability-icon i { width: 18px; height: 18px; stroke-width: 1.75; }
+.capability-icon i { width: 16px; height: 16px; stroke-width: 2; }
 
 .capability-card h3 {
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--text-white);
-    margin-bottom: 10px;
-    letter-spacing: -0.3px;
+    font-size: 15px; font-weight: 700; color: var(--text-white);
+    margin-bottom: 8px; letter-spacing: -0.2px;
 }
 
-.capability-card p {
-    font-size: 13.5px;
-    line-height: 1.55;
-    color: var(--text-soft);
-}
+.capability-card p { font-size: 13px; line-height: 1.5; color: var(--text-secondary); }
 
 /* ============================================
    FINAL CTA
    ============================================ */
 .final-cta {
-    position: relative;
-    z-index: 10;
-    background: var(--navy-deepest);
-    padding: 100px 48px;
-    text-align: center;
+    position: relative; z-index: 10;
+    background: #000000; padding: 80px 48px;
+    text-align: center; border-top: 1px solid var(--border);
 }
 
 .final-cta h2 {
-    font-size: clamp(28px, 3.5vw, 42px);
-    font-weight: 800;
-    letter-spacing: -1px;
-    color: var(--text-white);
-    margin-bottom: 16px;
+    font-size: clamp(26px, 3vw, 36px); font-weight: 800;
+    letter-spacing: -0.8px; color: var(--text-white);
+    margin-bottom: 12px;
 }
 
 .final-cta p {
-    font-size: 16px;
-    color: var(--text-soft);
-    margin-bottom: 32px;
-    max-width: 580px;
-    margin-left: auto;
-    margin-right: auto;
+    font-size: 15px; color: var(--text-secondary);
+    margin-bottom: 28px; max-width: 520px;
+    margin-left: auto; margin-right: auto;
 }
 
-.final-cta .btn-hero {
-    margin: 0 auto;
-}
+.final-cta .btn-hero { margin: 0 auto; }
 
 /* ============================================
    FOOTER
    ============================================ */
 .landing-footer {
-    position: relative;
-    z-index: 10;
-    background: var(--navy-deepest);
-    padding: 24px 48px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 11.5px;
-    color: var(--text-muted);
-    border-top: 1px solid var(--glass-border);
+    position: relative; z-index: 10;
+    background: #000000; padding: 20px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: var(--text-dim);
+    border-top: 1px solid var(--border);
 }
 
 /* ============================================
@@ -750,10 +586,10 @@ body {
     .landing-nav { padding: 16px 20px; }
     .nav-links { display: none; }
     .hero { padding: 90px 20px 40px; }
-    .hero-headline { font-size: 36px; letter-spacing: -1px; }
+    .hero-headline { font-size: 34px; letter-spacing: -0.8px; }
     .live-ops-card { width: 100%; }
     .capabilities { padding: 60px 20px; }
     .capabilities-grid { grid-template-columns: 1fr; }
     .final-cta { padding: 60px 20px; }
-    .landing-footer { padding: 20px; flex-direction: column; gap: 8px; }
+    .landing-footer { padding: 16px; flex-direction: column; gap: 8px; }
 }

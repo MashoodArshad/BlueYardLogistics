@@ -1,27 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Blue Yard Logistics — Audit Timeline</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
-    <script src="https://unpkg.com/lucide@latest"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blue Yard Logistics — Audit & Timeline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
 </head>
-<body>
+<body class="audit-page">
 
-    <!-- LIVE BACKGROUND: Digital Data Stream -->
-    <div class="live-bg">
-        <div class="data-stream stream-1"></div>
-        <div class="data-stream stream-2"></div>
-        <div class="data-stream stream-3"></div>
-        <div class="data-stream stream-4"></div>
-        <div class="data-stream stream-5"></div>
-        <div class="data-stream stream-6"></div>
-    </div>
+  <!-- BACKGROUND ANIMATION (SUBTLE, ZERO OVERLAP) -->
+  <div class="page-bg-animation history-bg" aria-hidden="true">
+    <div class="data-stream stream-1">01101001 01101110 01110011 01110000</div>
+    <div class="data-stream stream-2">VERIFIED_SHA256_HASH_9F82A0E41C2B</div>
+    <div class="data-stream stream-3">AUDIT_LOG_STREAM_LIVE_SECURE_CHANNEL</div>
+  </div>
 
+  <div class="app-layout">
+    <!-- SIDEBAR -->
     <aside class="sidebar">
+<<<<<<< Updated upstream
         <div class="sidebar-brand"><h1><span class="logo-mark">BY</span> Blue Yard</h1><p>Logistics Platform</p></div>
         <nav class="sidebar-nav">
             <div class="nav-section-label">Operations</div>
@@ -61,10 +62,180 @@
                     </div>
                 </div>
             </div>
+=======
+      <div class="brand">
+        <div class="brand-icon">
+          <i data-lucide="anchor"></i>
         </div>
-    </main>
+        <div class="brand-text">
+          <span class="brand-title">BLUE YARD</span>
+          <span class="brand-sub">LOGISTICS OS</span>
+        </div>
+      </div>
 
-    <script src="js/history.js"></script>
-    <script>lucide.createIcons();</script>
+      <nav class="nav-menu">
+        <a href="landing.html" class="nav-item">
+          <i data-lucide="home"></i>
+          <span>Home</span>
+        </a>
+        <a href="index.html" class="nav-item">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Manifest Intake</span>
+        </a>
+        <a href="yard.html" class="nav-item">
+          <i data-lucide="grid"></i>
+          <span>Yard Digital Twin</span>
+        </a>
+        <a href="route.html" class="nav-item">
+          <i data-lucide="navigation"></i>
+          <span>Route Network</span>
+        </a>
+        <a href="fleet.html" class="nav-item">
+          <i data-lucide="truck"></i>
+          <span>Fleet Command</span>
+        </a>
+        <a href="warehouses.html" class="nav-item">
+          <i data-lucide="building-2"></i>
+          <span>Warehouse Hub</span>
+        </a>
+        <a href="map.html" class="nav-item">
+          <i data-lucide="map"></i>
+          <span>Global Map</span>
+        </a>
+        <a href="history.html" class="nav-item active">
+          <i data-lucide="history"></i>
+          <span>Audit & Timeline</span>
+        </a>
+      </nav>
+
+      <div class="system-status">
+        <div class="status-indicator online"></div>
+        <div class="status-info">
+          <span class="status-label">Audit Engine</span>
+          <span class="status-val">SHA-256 Verified</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="page-heading">
+          <h1>Immutable Audit Trail & Compliance</h1>
+          <p class="subtitle">Cryptographically verified operational logs across pipeline engines</p>
+>>>>>>> Stashed changes
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary" id="btn-export-csv">
+            <i data-lucide="download"></i>
+            <span>Export CSV</span>
+          </button>
+          <button class="btn btn-secondary" id="btn-print-report">
+            <i data-lucide="printer"></i>
+            <span>Print Report</span>
+          </button>
+          <button class="btn btn-primary" id="btn-refresh-history">
+            <i data-lucide="refresh-cw"></i>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- AUDIT METRICS KPI STRIP -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon"><i data-lucide="file-text"></i></div>
+          <div class="kpi-data">
+            <span class="kpi-label">TOTAL AUDIT RECORDS</span>
+            <span class="kpi-value" id="kpi-total-logs">0</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon"><i data-lucide="shield-check"></i></div>
+          <div class="kpi-data">
+            <span class="kpi-label">INTEGRITY STATUS</span>
+            <span class="kpi-value" id="kpi-integrity">100% SECURE</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon"><i data-lucide="cpu"></i></div>
+          <div class="kpi-data">
+            <span class="kpi-label">ENGINE AUTOMATED</span>
+            <span class="kpi-value" id="kpi-auto-pct">100%</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon"><i data-lucide="alert-triangle"></i></div>
+          <div class="kpi-data">
+            <span class="kpi-label">FLAGGED ANOMALIES</span>
+            <span class="kpi-value" id="kpi-anomalies">0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- AUDIT FILTER BAR -->
+      <section class="audit-filter-panel">
+        <div class="audit-filter-grid">
+          <div class="audit-filter-box">
+            <label for="filter-container">Container</label>
+            <select id="filter-container" class="audit-select">
+              <option value="ALL">All Containers</option>
+            </select>
+          </div>
+
+          <div class="audit-filter-box">
+            <label for="filter-action">Action Type</label>
+            <select id="filter-action" class="audit-select">
+              <option value="ALL">All Actions</option>
+              <option value="MANIFEST_INGESTED">MANIFEST_INGESTED</option>
+              <option value="ML_ANALYZED">ML_ANALYZED</option>
+              <option value="TERMINAL_ASSIGNED">TERMINAL_ASSIGNED</option>
+              <option value="YARD_ALLOCATED">YARD_ALLOCATED</option>
+              <option value="ROUTE_OPTIMIZED">ROUTE_OPTIMIZED</option>
+              <option value="DISPATCHED">DISPATCHED</option>
+              <option value="ARRIVAL_CONFIRMED">ARRIVAL_CONFIRMED</option>
+              <option value="DELAY_FLAGGED">DELAY_FLAGGED</option>
+            </select>
+          </div>
+
+          <div class="audit-filter-box">
+            <label for="filter-severity">Severity Level</label>
+            <select id="filter-severity" class="audit-select">
+              <option value="ALL">All Levels</option>
+              <option value="INFO">INFO / Routine</option>
+              <option value="SUCCESS">SUCCESS / Completed</option>
+              <option value="WARNING">WARNING / Delayed</option>
+              <option value="CRITICAL">CRITICAL / High Risk</option>
+            </select>
+          </div>
+
+          <div class="audit-filter-box search-box">
+            <label for="search-query">Search Filter</label>
+            <input type="text" id="search-query" class="audit-input" placeholder="Search by container ID, engine, hash...">
+          </div>
+        </div>
+      </section>
+
+      <!-- AUDIT TIMELINE FEED -->
+      <section class="audit-feed-panel">
+        <div class="audit-feed-header">
+          <div>
+            <h2 class="audit-feed-title">Cryptographic Event Stream</h2>
+            <p class="audit-feed-sub" id="timeline-count-badge">0 events displayed</p>
+          </div>
+          <div class="audit-standard-badge">
+            <i data-lucide="lock"></i>
+            <span>ISO-27001 / ISPS MARITIME STANDARD</span>
+          </div>
+        </div>
+
+        <div class="audit-timeline-feed" id="timeline-feed">
+          <!-- Dynamically populated via JS -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/history.js"></script>
 </body>
 </html>
