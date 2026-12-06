@@ -67,6 +67,8 @@
             <a href="index.html" class="nav-item active"><i data-lucide="layout-dashboard"></i> Control Tower</a>
             <a href="yard.html" class="nav-item"><i data-lucide="grid-3x3"></i> Yard Operations</a>
             <a href="route.html" class="nav-item"><i data-lucide="route"></i> Route Planner</a>
+            <a href="fleet.html" class="nav-item"><i data-lucide="truck"></i> Fleet Command</a>
+            <a href="warehouses.html" class="nav-item"><i data-lucide="warehouse"></i> Warehouse Hub</a>
             <a href="history.html" class="nav-item"><i data-lucide="history"></i> Audit Timeline</a>
             <div class="nav-section-label">System</div>
             <a class="nav-item"><i data-lucide="settings"></i> Settings</a>
@@ -79,6 +81,10 @@
             <div class="header-left"><h2>Control Tower</h2></div>
             <div class="header-right">
                 <span class="header-timestamp" id="last-sync">Syncing...</span>
+                <button class="btn btn-ghost btn-sm" id="btn-reset-system" onclick="resetEntireSystem()" title="Reset all containers, yard slots, and vehicles for fresh demo">
+                    <i data-lucide="rotate-ccw"></i> Reset Demo
+                </button>
+                <a href="map.html" class="btn btn-ghost btn-sm" title="Port Digital Twin"><i data-lucide="globe"></i> 3D Map</a>
                 <div class="status-indicator"><span class="status-dot" id="status-dot"></span> <span id="status-text">Connected</span></div>
             </div>
         </header>
@@ -111,12 +117,15 @@
                 </div>
             </div>
 
-                        <div class="section-heading">
+            <div class="section-heading">
                 <div class="section-heading-left">
                     <h3>Cargo Manifest</h3>
                     <p>Container inventory and optimization pipeline</p>
                 </div>
-                <button class="btn btn-ghost btn-sm" onclick="loadDashboardData()"><i data-lucide="refresh-cw"></i> Refresh</button>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn btn-ghost btn-sm" onclick="resetEntireSystem()"><i data-lucide="rotate-ccw"></i> Reset All</button>
+                    <button class="btn btn-ghost btn-sm" onclick="loadDashboardData()"><i data-lucide="refresh-cw"></i> Refresh</button>
+                </div>
             </div>
             
             <div class="panel">
@@ -153,8 +162,97 @@
             </div>
         </div>
     </main>
+        <script src="js/dashboard.js"></script>
+    <script>
+        // 1. ENFORCE CONTROL TOWER OFFICER AUTHENTICATION
+        const activeOfficerRaw = localStorage.getItem('blueyard_active_officer');
+        if (!activeOfficerRaw) {
+            window.location.href = 'login.html';
+        } else {
+            const officer = JSON.parse(activeOfficerRaw);
+            const headerRight = document.querySelector('.header-right');
+            if (headerRight) {
+                const badgeEl = document.createElement('div');
+                badgeEl.style.cssText = 'font-family:monospace; font-size:11px; background:#111; color:#fff; padding:5px 10px; border-radius:4px; display:flex; align-items:center; gap:8px;';
+                badgeEl.innerHTML = `
+                    <span><strong>${officer.name}</strong> (${officer.badge} • ${officer.rank})</span>
+                    <button onclick="logoutOfficer()" style="background:#fff; color:#111; border:none; border-radius:3px; padding:2px 6px; font-size:10px; font-weight:700; cursor:pointer;">LOGOUT</button>
+                `;
+                headerRight.prepend(badgeEl);
+            }
+        }
+
+        function logoutOfficer() {
+            localStorage.removeItem('blueyard_active_officer');
+            window.location.href = 'login.html';
+        }
+
+        lucide.createIcons();
+
+        async function resetEntireSystem() {
+            const ok = confirm("Are you sure you want to RESET the entire system for a fresh demo?\n\nAll containers, yard slots, vehicles, and histories will return to their initial state.");
+            if (!ok) return;
+
+            const btn = document.getElementById('btn-reset-system');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i data-lucide="loader"></i> Resetting...';
+                lucide.createIcons();
+            }
+
+            try {
+                const res = await fetch('http://localhost:5196/api/containers/reset-system', {
+                    method: 'POST'
+                });
+                if (!res.ok) throw new Error('Failed to reset system');
+
+                alert("System Reset Complete! All containers are ready for step-by-step demonstration.");
+                window.location.reload();
+            } catch (err) {
+                alert("Reset Error: Make sure your C# backend (port 5196) is running.\n\n" + err.message);
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i data-lucide="rotate-ccw"></i> Reset Demo';
+                    lucide.createIcons();
+                }
+            }
+        }
+    </script>
+</body>
+</html>
 
     <script src="js/dashboard.js"></script>
-    <script>lucide.createIcons();</script>
+    <script>
+        lucide.createIcons();
+
+        async function resetEntireSystem() {
+            const ok = confirm("Are you sure you want to RESET the entire system for a fresh demo?\n\nAll containers, yard slots, vehicles, and histories will return to their initial state.");
+            if (!ok) return;
+
+            const btn = document.getElementById('btn-reset-system');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i data-lucide="loader"></i> Resetting...';
+                lucide.createIcons();
+            }
+
+            try {
+                const res = await fetch('http://localhost:5196/api/containers/reset-system', {
+                    method: 'POST'
+                });
+                if (!res.ok) throw new Error('Failed to reset system');
+
+                alert("System Reset Complete! All containers are ready for step-by-step demonstration.");
+                window.location.reload();
+            } catch (err) {
+                alert("Reset Error: Make sure your C# backend (port 5196) is running.\n\n" + err.message);
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i data-lucide="rotate-ccw"></i> Reset Demo';
+                    lucide.createIcons();
+                }
+            }
+        }
+    </script>
 </body>
 </html>

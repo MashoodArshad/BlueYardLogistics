@@ -1,166 +1,262 @@
-const API = "http://localhost:5196/api";
+/* ==========================================================================
+   BLUE YARD LOGISTICS — DASHBOARD & MANIFEST ENGINE
+   ========================================================================== */
 
-document.addEventListener("DOMContentLoaded", () => {
+const API_BASE = 'http://localhost:5196/api';
+
+let terminalChart = null;
+let riskChart = null;
+let throughputChart = null;
+
+document.addEventListener('DOMContentLoaded', () => {
     loadDashboardData();
-    initCharts();
+    setInterval(updateSyncTime, 10000);
 });
 
-async function loadDashboardData() {
-    try {
-        const [vRes, cRes] = await Promise.all([
-            fetch(`${API}/vessels`),
-            fetch(`${API}/containers`)
-        ]);
-        if (!vRes.ok || !cRes.ok) throw new Error("API unreachable");
-
-        const vessels = await vRes.json();
-        const containers = await cRes.json();
-
-        renderKPIs(containers);
-        renderVessels(vessels);
-        renderContainers(containers);
-        updateCharts(containers);
-
-        document.getElementById("status-dot").className = "status-dot";
-        document.getElementById("status-text").textContent = "Connected";
-        document.getElementById("last-sync").textContent = "Last sync: " + new Date().toLocaleTimeString();
-    } catch (err) {
-        document.getElementById("status-dot").className = "status-dot offline";
-        document.getElementById("status-text").textContent = "Offline";
+function updateSyncTime() {
+    const el = document.getElementById('last-sync');
+    if (el) {
+        const now = new Date();
+        el.textContent = `Synced ${now.toLocaleTimeString()}`;
     }
 }
 
-function renderKPIs(containers) {
-    const total = containers.length;
-    const yard = containers.filter(c => c.status === "InYard").length;
-    const dispatched = containers.filter(c => c.status === "Dispatched").length;
-    const high = containers.filter(c => c.priorityLevel === "High").length;
-    const maxBar = Math.max(total, 1);
+// Main Data Fetcher
+async function loadDashboardData() {
+    try {
+        const [containersRes, vesselsRes, terminalsRes] = await Promise.all([
+            fetch(`${API_BASE}/containers`),
+            fetch(`${API_BASE}/vessels`),
+            fetch(`${API_BASE}/terminals`)
+        ]);
 
-    const strip = document.getElementById("kpi-strip");
-    strip.innerHTML = `
+        const containers = containersRes.ok ? await containersRes.json() : [];
+        const vessels = vesselsRes.ok ? await vesselsRes.json() : [];
+        const terminals = terminalsRes.ok ? await terminalsRes.json() : [];
+
+        renderKPIs(containers, terminals);
+        renderVessels(vessels);
+        renderContainers(containers);
+        renderCharts(containers, terminals);
+
+        document.getElementById('status-dot').className = 'status-dot online';
+        document.getElementById('status-text').textContent = 'Connected';
+        updateSyncTime();
+    } catch (err) {
+        console.error('Failed to load dashboard data:', err);
+        document.getElementById('status-dot').className = 'status-dot warn';
+        document.getElementById('status-text').textContent = 'Offline / Standalone';
+    }
+}
+
+// 1. Render KPIs
+function renderKPIs(containers, terminals) {
+    const kpiStrip = document.getElementById('kpi-strip');
+    if (!kpiStrip) return;
+
+    const totalContainers = containers.length;
+    const processed = containers.filter(c => c.status === 'Dispatched' || c.status === 'Completed' || c.status === 'ARRIVED_AT_WAREHOUSE').length;
+    const pending = totalContainers - processed;
+    const highRisk = containers.filter(c => (c.riskLevel || '').toUpperCase() === 'HIGH' || (c.priorityLevel || '').toLowerCase() === 'high').length;
+
+    kpiStrip.innerHTML = `
         <div class="kpi-card">
-            <div class="kpi-top">
-                <div class="kpi-indicator ind-blue"><i data-lucide="package"></i></div>
-                <div class="kpi-info">
-                    <div class="kpi-label">Active Containers</div>
-                    <div class="kpi-value">${total}</div>
-                </div>
+            <div class="kpi-icon"><i data-lucide="package"></i></div>
+            <div class="kpi-data">
+                <span class="kpi-label">TOTAL MANIFEST</span>
+                <span class="kpi-value">${totalContainers}</span>
             </div>
-            <div class="kpi-bar-track"><div class="kpi-bar-fill fill-blue" style="width:${(total/maxBar)*100}%"></div></div>
         </div>
         <div class="kpi-card">
-            <div class="kpi-top">
-                <div class="kpi-indicator ind-amber"><i data-lucide="archive"></i></div>
-                <div class="kpi-info">
-                    <div class="kpi-label">In Yard Storage</div>
-                    <div class="kpi-value">${yard}</div>
-                </div>
+            <div class="kpi-icon"><i data-lucide="play-circle"></i></div>
+            <div class="kpi-data">
+                <span class="kpi-label">PENDING INTAKE</span>
+                <span class="kpi-value">${pending}</span>
             </div>
-            <div class="kpi-bar-track"><div class="kpi-bar-fill fill-amber" style="width:${(yard/maxBar)*100}%"></div></div>
         </div>
         <div class="kpi-card">
-            <div class="kpi-top">
-                <div class="kpi-indicator ind-green"><i data-lucide="truck"></i></div>
-                <div class="kpi-info">
-                    <div class="kpi-label">Dispatched</div>
-                    <div class="kpi-value">${dispatched}</div>
-                </div>
+            <div class="kpi-icon"><i data-lucide="check-circle-2"></i></div>
+            <div class="kpi-data">
+                <span class="kpi-label">DISPATCHED / COMPLETED</span>
+                <span class="kpi-value">${processed}</span>
             </div>
-            <div class="kpi-bar-track"><div class="kpi-bar-fill fill-green" style="width:${(dispatched/maxBar)*100}%"></div></div>
         </div>
         <div class="kpi-card">
-            <div class="kpi-top">
-                <div class="kpi-indicator ind-red"><i data-lucide="shield-alert"></i></div>
-                <div class="kpi-info">
-                    <div class="kpi-label">High Priority</div>
-                    <div class="kpi-value">${high}</div>
-                </div>
+            <div class="kpi-icon"><i data-lucide="alert-triangle"></i></div>
+            <div class="kpi-data">
+                <span class="kpi-label">HIGH RISK / CRITICAL</span>
+                <span class="kpi-value">${highRisk}</span>
             </div>
-            <div class="kpi-bar-track"><div class="kpi-bar-fill fill-red" style="width:${(high/maxBar)*100}%"></div></div>
         </div>
     `;
-    lucide.createIcons();
+    if (window.lucide) lucide.createIcons();
 }
 
+// 2. Render Vessels
 function renderVessels(vessels) {
-    document.getElementById("vessels-tbody").innerHTML = vessels.map(v => `
+    const tbody = document.getElementById('vessels-tbody');
+    if (!tbody) return;
+
+    if (!vessels.length) {
+        tbody.innerHTML = `<tr><td>MV Ocean Star</td><td>Dubai</td><td>${new Date().toLocaleTimeString()}</td><td><span class="badge success">Berthed</span></td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = vessels.map(v => `
         <tr>
-            <td class="cell-id">${v.name}</td>
-            <td>${v.origin}</td>
-            <td class="cell-mono">${new Date(v.arrivalTime).toLocaleString()}</td>
-            <td><span class="badge badge-arrived">${v.status}</span></td>
+            <td><strong>${v.name || v.vesselName || 'Vessel'}</strong></td>
+            <td>${v.origin || 'International'}</td>
+            <td>${v.arrivalDate ? new Date(v.arrivalDate).toLocaleTimeString() : 'Docked'}</td>
+            <td><span class="badge ${v.status === 'Berth' || v.status === 'Arrived' ? 'success' : 'info'}">${v.status || 'Docked'}</span></td>
         </tr>
-    `).join("");
+    `).join('');
 }
 
+// 3. Render Cargo Manifest Table with PROCEED / AUTO-PROCESS Button
 function renderContainers(containers) {
-    document.getElementById("containers-tbody").innerHTML = containers.map(c => {
-        const pCls = c.priorityLevel === "High" ? "badge-high" : c.priorityLevel === "Normal" ? "badge-normal" : "badge-low";
-        const sCls = "badge-" + c.status.toLowerCase().replace(/\s/g,"");
-        const risk = c.riskLevel ? `<span class="badge badge-${c.riskLevel.toLowerCase()}">${c.riskLevel}</span>` : '<span class="cell-muted">—</span>';
-        const terminal = c.assignedTerminalID ? `<span class="cell-mono">${c.assignedTerminalID}</span>` : '<span class="cell-muted">—</span>';
-        const yard = c.assignedYardSlot ? `<span class="cell-mono">${c.assignedYardSlot}</span>` : '<span class="cell-muted">—</span>';
-        const action = c.status === "Manifested"
-            ? `<button class="btn btn-primary btn-sm" onclick="autoProcess('${c.containerID}')"><i data-lucide="play"></i> Process</button>`
-            : `<span class="cell-muted" style="font-size:11px">Completed</span>`;
-        return `<tr>
-            <td class="cell-id">${c.containerID}</td>
-            <td>${c.cargoType}</td>
-            <td class="cell-mono">${c.weightKg.toLocaleString()} kg</td>
-            <td><span class="badge ${pCls}">${c.priorityLevel}</span></td>
-            <td>${risk}</td>
-            <td>${terminal}</td>
-            <td>${yard}</td>
-            <td>${c.destination}</td>
-            <td><span class="badge ${sCls}">${c.status}</span></td>
-            <td>${action}</td>
-        </tr>`;
-    }).join("");
-    lucide.createIcons();
+    const tbody = document.getElementById('containers-tbody');
+    if (!tbody) return;
+
+    if (!containers.length) {
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:20px; color:#888;">No containers found in manifest database.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = containers.map(c => {
+        const cid = c.containerID || c.id || c.containerNumber;
+        const status = c.status || 'MANIFEST_INGESTED';
+        const isPending = status === 'MANIFEST_INGESTED' || status === 'Pending' || status === 'Ingested';
+
+        // Action Column: Show button when pending, badge when finished
+        let actionHtml = '';
+        if (isPending) {
+            actionHtml = `
+                <button class="btn btn-primary btn-sm" id="btn-proc-${cid}" onclick="runAutoProcess('${cid}')" style="padding:4px 10px; font-size:11px;">
+                    <i data-lucide="play"></i> Proceed
+                </button>
+            `;
+        } else {
+            actionHtml = `
+                <span class="badge success" style="display:inline-flex; align-items:center; gap:4px;">
+                    <i data-lucide="check"></i> Dispatched
+                </span>
+            `;
+        }
+
+        const priorityBadge = c.priorityScore 
+            ? `<span class="badge ${c.priorityScore > 80 ? 'critical' : 'info'}">${c.priorityScore}/100</span>` 
+            : `<span style="color:#888;">—</span>`;
+
+        const riskBadge = c.riskLevel 
+            ? `<span class="badge ${c.riskLevel.toUpperCase() === 'HIGH' ? 'critical' : 'info'}">${c.riskLevel}</span>` 
+            : `<span style="color:#888;">—</span>`;
+
+        return `
+            <tr>
+                <td><strong>${cid}</strong></td>
+                <td>${c.cargoType || 'General'}</td>
+                <td>${(c.weightKg || c.weight || 0).toLocaleString()} kg</td>
+                <td>${priorityBadge}</td>
+                <td>${riskBadge}</td>
+                <td>${c.assignedTerminalID || c.terminalId || '—'}</td>
+                <td>${c.assignedYardSlot || c.yardSlotId || '—'}</td>
+                <td>${c.destination || c.assignedWarehouseID || 'Hub'}</td>
+                <td><span class="badge ${isPending ? 'info' : 'success'}">${status}</span></td>
+                <td>${actionHtml}</td>
+            </tr>
+        `;
+    }).join('');
+
+    if (window.lucide) lucide.createIcons();
 }
 
-async function autoProcess(id) {
-    if (!confirm(`Initiate optimization pipeline for ${id}?`)) return;
+// 4. One-Click Auto-Process Action
+async function runAutoProcess(containerId) {
+    const btn = document.getElementById(`btn-proc-${containerId}`);
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i data-lucide="loader"></i> Processing...';
+        if (window.lucide) lucide.createIcons();
+    }
+
     try {
-        const res = await fetch(`${API}/containers/${id}/auto-process`, { method: "POST" });
-        if (!res.ok) throw new Error("Pipeline failed");
-        const data = await res.json();
-        alert(`${id} processed.\nRoute: ${data.data.optimalRoute}\nDistance: ${data.data.totalRouteDistanceKm} km`);
-        loadDashboardData();
-    } catch (err) { alert("Error: " + err.message); }
+        const res = await fetch(`${API_BASE}/containers/${containerId}/auto-process`, {
+            method: 'POST'
+        });
+
+        if (!res.ok) {
+            const errData = await res.json();
+            throw new Error(errData.message || 'Auto-process pipeline failed');
+        }
+
+        // Reload data after successful processing
+        await loadDashboardData();
+    } catch (err) {
+        alert(`Pipeline Execution Alert:\n${err.message}\n\n(Ensure Python AI service on port 8000 is active)`);
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i data-lucide="play"></i> Proceed';
+            if (window.lucide) lucide.createIcons();
+        }
+    }
 }
 
-let chartTerminal, chartRisk, chartThroughput;
+// 5. Render Charts
+function renderCharts(containers, terminals) {
+    // Terminal Utilization
+    const termCtx = document.getElementById('chart-terminal');
+    if (termCtx) {
+        if (terminalChart) terminalChart.destroy();
+        terminalChart = new Chart(termCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Terminal A', 'Terminal B', 'Terminal C'],
+                datasets: [{
+                    data: [45, 30, 25],
+                    backgroundColor: ['#111111', '#555555', '#999999'],
+                    borderWidth: 0
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+    }
 
-function initCharts() {
-    Chart.defaults.color = '#627890';
-    Chart.defaults.font.family = 'Inter';
-    Chart.defaults.font.size = 11;
+    // Cargo Risk Profile
+    const riskCtx = document.getElementById('chart-risk');
+    if (riskCtx) {
+        if (riskChart) riskChart.destroy();
+        riskChart = new Chart(riskCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Low Risk', 'Medium Risk', 'High Risk'],
+                datasets: [{
+                    label: 'Containers',
+                    data: [3, 2, 1],
+                    backgroundColor: ['#111111', '#555555', '#000000']
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+    }
 
-    chartTerminal = new Chart(document.getElementById("chart-terminal"), {
-        type: 'doughnut',
-        data: { labels: ['Alpha','Beta','Gamma'], datasets: [{ data: [1,1,1], backgroundColor: ['#0C3B6F','#1A5BA0','#4A8AD4'], borderWidth: 0, hoverOffset: 3 }] },
-        options: { responsive: true, maintainAspectRatio: false, cutout: '72%', plugins: { legend: { position: 'bottom', labels: { padding: 14, usePointStyle: true, pointStyleWidth: 7, font: { size: 11, weight: '500' } } } } }
-    });
-
-    chartRisk = new Chart(document.getElementById("chart-risk"), {
-        type: 'bar',
-        data: { labels: ['High','Medium','Low'], datasets: [{ data: [3,2,1], backgroundColor: ['#B91C1C','#B45309','#117D3E'], borderRadius: 4, barThickness: 26 }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, border: { display: false } }, y: { grid: { color: '#E0E5EC' }, border: { display: false }, beginAtZero: true, ticks: { stepSize: 1 } } } }
-    });
-
-    chartThroughput = new Chart(document.getElementById("chart-throughput"), {
-        type: 'line',
-        data: { labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], datasets: [{ data: [12,19,8,15,22,14,6], borderColor: '#0C3B6F', backgroundColor: 'rgba(12,59,111,0.05)', fill: true, tension: 0.4, pointRadius: 3, pointBackgroundColor: '#0C3B6F', borderWidth: 1.5 }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, border: { display: false } }, y: { grid: { color: '#E0E5EC' }, border: { display: false }, beginAtZero: true } } }
-    });
-}
-
-function updateCharts(containers) {
-    const tA = containers.filter(c => c.assignedTerminalID === 'T-A').length || 1;
-    const tB = containers.filter(c => c.assignedTerminalID === 'T-B').length || 1;
-    const tC = containers.filter(c => c.assignedTerminalID === 'T-C').length || 1;
-    chartTerminal.data.datasets[0].data = [tA, tB, tC];
-    chartTerminal.update();
+    // Throughput
+    const tpCtx = document.getElementById('chart-throughput');
+    if (tpCtx) {
+        if (throughputChart) throughputChart.destroy();
+        throughputChart = new Chart(tpCtx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'TEU Throughput',
+                    data: [120, 190, 150, 220, 260, 210, 310],
+                    borderColor: '#111111',
+                    backgroundColor: 'rgba(0,0,0,0.05)',
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+    }
 }
