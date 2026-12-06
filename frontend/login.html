@@ -3,368 +3,62 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Blue Yard Logistics — ISPS Control Tower Authentication</title>
+    <title>Blue Yard Logistics — Control Tower Authentication</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: #FAFAFA; color: #111111; min-height: 100vh; display: grid; grid-template-columns: 420px 1fr; }
+        
+        /* LEFT SIDEBAR */
+        .auth-sidebar { background: #0A0A0A; color: #FFFFFF; padding: 40px 36px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; border-right: 1px solid #222222; }
+        .radar-bg { position: absolute; bottom: -120px; left: -120px; width: 480px; height: 480px; opacity: 0.14; pointer-events: none; animation: spinRadar 25s linear infinite; }
+        @keyframes spinRadar { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .brand-header { display: flex; align-items: center; gap: 12px; z-index: 2; }
+        .brand-logo { width: 38px; height: 38px; background: #FFFFFF; color: #000000; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; border-radius: 6px; }
+        .brand-title h1 { font-family: 'Space Grotesk', sans-serif; font-size: 18px; letter-spacing: 0.5px; }
+        .brand-title p { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #888888; }
+        .security-brief { z-index: 2; margin: 30px 0; }
+        .security-badge { display: inline-flex; align-items: center; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; background: #1A1A1A; border: 1px solid #333333; padding: 5px 10px; border-radius: 4px; color: #CCCCCC; margin-bottom: 16px; }
+        .security-brief h2 { font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.25; margin-bottom: 14px; }
+        .security-brief p { font-size: 13px; color: #999999; line-height: 1.6; margin-bottom: 20px; }
+        .protocol-list { list-style: none; border-top: 1px solid #222222; padding-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+        .protocol-list li { display: flex; align-items: center; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #BBBBBB; }
+        .protocol-list svg { width: 14px; height: 14px; color: #FFFFFF; }
+        .sidebar-footer { z-index: 2; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #666666; display: flex; justify-content: space-between; border-top: 1px solid #1F1F1F; padding-top: 16px; }
 
-        body {
-            font-family: 'Inter', sans-serif;
-            background: #FAFAFA;
-            color: #111111;
-            min-height: 100vh;
-            display: grid;
-            grid-template-columns: 440px 1fr;
-        }
-
-        /* LEFT BLACK SECURITY TERMINAL PANEL */
-        .auth-sidebar {
-            background: #0A0A0A;
-            color: #FFFFFF;
-            padding: 40px 36px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            position: relative;
-            overflow: hidden;
-            border-right: 1px solid #222222;
-        }
-
-        .radar-bg {
-            position: absolute;
-            bottom: -120px;
-            left: -120px;
-            width: 480px;
-            height: 480px;
-            opacity: 0.14;
-            pointer-events: none;
-            animation: spinRadar 25s linear infinite;
-        }
-
-        @keyframes spinRadar {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-
-        .brand-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            z-index: 2;
-        }
-
-        .brand-logo {
-            width: 38px;
-            height: 38px;
-            background: #FFFFFF;
-            color: #000000;
-            font-family: 'Space Grotesk', sans-serif;
-            font-weight: 700;
-            font-size: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 6px;
-        }
-
-        .brand-title h1 {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 18px;
-            letter-spacing: 0.5px;
-        }
-
-        .brand-title p {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            color: #888888;
-        }
-
-        .security-brief {
-            z-index: 2;
-            margin: 40px 0;
-        }
-
-        .security-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            background: #1A1A1A;
-            border: 1px solid #333333;
-            padding: 5px 10px;
-            border-radius: 4px;
-            color: #CCCCCC;
-            margin-bottom: 16px;
-        }
-
-        .security-brief h2 {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 28px;
-            line-height: 1.25;
-            margin-bottom: 14px;
-        }
-
-        .security-brief p {
-            font-size: 13px;
-            color: #999999;
-            line-height: 1.6;
-            margin-bottom: 24px;
-        }
-
-        .protocol-list {
-            list-style: none;
-            border-top: 1px solid #222222;
-            padding-top: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .protocol-list li {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            color: #BBBBBB;
-        }
-
-        .protocol-list svg {
-            width: 15px;
-            height: 15px;
-            color: #FFFFFF;
-        }
-
-        .sidebar-footer {
-            z-index: 2;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            color: #666666;
-            display: flex;
-            justify-content: space-between;
-            border-top: 1px solid #1F1F1F;
-            padding-top: 16px;
-        }
-
-        /* RIGHT FORM AREA */
-        .auth-main {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 40px;
-            overflow-y: auto;
-        }
-
-        .auth-card {
-            width: 100%;
-            max-width: 640px;
-            background: #FFFFFF;
-            border: 1px solid #E2E2E2;
-            border-radius: 8px;
-            padding: 36px 40px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
-        }
-
-        .auth-tabs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            background: #F2F2F2;
-            padding: 4px;
-            border-radius: 6px;
-            margin-bottom: 28px;
-        }
-
-        .auth-tab {
-            padding: 10px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
-            font-weight: 600;
-            text-align: center;
-            border: none;
-            background: transparent;
-            color: #666666;
-            cursor: pointer;
-            border-radius: 4px;
-            transition: all 0.15s ease;
-        }
-
-        .auth-tab.active {
-            background: #111111;
-            color: #FFFFFF;
-        }
-
-        .form-header {
-            margin-bottom: 22px;
-        }
-
-        .form-header h3 {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 20px;
-            color: #111111;
-            margin-bottom: 4px;
-        }
-
-        .form-header p {
-            font-size: 12px;
-            color: #666666;
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            margin-bottom: 16px;
-        }
-
-        .form-group.full {
-            grid-column: span 2;
-        }
-
-        .form-group label {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            font-weight: 600;
-            color: #333333;
-            text-transform: uppercase;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .form-group label svg {
-            width: 13px;
-            height: 13px;
-        }
-
-        .form-input, .form-select {
-            height: 40px;
-            padding: 0 12px;
-            font-family: 'Inter', sans-serif;
-            font-size: 13px;
-            color: #111111;
-            background: #FAFAFA;
-            border: 1px solid #D4D4D4;
-            border-radius: 5px;
-            outline: none;
-        }
-
-        .form-input:focus, .form-select:focus {
-            border-color: #111111;
-            background: #FFFFFF;
-        }
-
-        .btn-submit {
-            width: 100%;
-            height: 44px;
-            background: #111111;
-            color: #FFFFFF;
-            border: none;
-            border-radius: 5px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin-top: 8px;
-        }
-
-        .btn-submit:hover {
-            background: #2A2A2A;
-        }
-
-        .demo-box {
-            margin-top: 20px;
-            padding: 12px 14px;
-            background: #F7F7F7;
-            border: 1px dashed #CCCCCC;
-            border-radius: 5px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            color: #444444;
-        }
-
-        .btn-demo {
-            background: #FFFFFF;
-            border: 1px solid #111111;
-            color: #111111;
-            padding: 5px 10px;
-            border-radius: 4px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .btn-demo:hover {
-            background: #111111;
-            color: #FFFFFF;
-        }
-
-        .alert-msg {
-            padding: 10px 14px;
-            border-radius: 5px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            margin-bottom: 16px;
-            display: none;
-        }
-
-        .alert-msg.error {
-            display: block;
-            background: #111111;
-            color: #FFFFFF;
-        }
-
-        .alert-msg.success {
-            display: block;
-            background: #F0F0F0;
-            color: #111111;
-            border: 1px solid #111111;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        .back-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            color: #666666;
-            text-decoration: none;
-            margin-bottom: 18px;
-        }
-
-        .back-link:hover {
-            color: #111111;
-        }
+        /* RIGHT CONTENT */
+        .auth-main { display: flex; align-items: center; justify-content: center; padding: 30px; overflow-y: auto; }
+        .auth-card { width: 100%; max-width: 660px; background: #FFFFFF; border: 1px solid #E2E2E2; border-radius: 8px; padding: 32px 36px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
+        .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #F2F2F2; padding: 4px; border-radius: 6px; margin-bottom: 20px; }
+        .auth-tab { padding: 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; text-align: center; border: none; background: transparent; color: #666666; cursor: pointer; border-radius: 4px; }
+        .auth-tab.active { background: #111111; color: #FFFFFF; }
+        .form-header { margin-bottom: 18px; }
+        .form-header h3 { font-family: 'Space Grotesk', sans-serif; font-size: 19px; color: #111111; margin-bottom: 4px; }
+        .form-header p { font-size: 12px; color: #666666; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+        .form-group label { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: #333333; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
+        .form-group label svg { width: 13px; height: 13px; }
+        .form-input, .form-select { height: 38px; padding: 0 12px; font-family: 'Inter', sans-serif; font-size: 13px; color: #111111; background: #FAFAFA; border: 1px solid #D4D4D4; border-radius: 4px; outline: none; }
+        .form-input:focus, .form-select:focus { border-color: #111111; background: #FFFFFF; }
+        .btn-submit { width: 100%; height: 44px; background: #111111; color: #FFFFFF; border: none; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.5px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; }
+        .btn-submit:hover { background: #2A2A2A; }
+        .demo-box { margin-top: 18px; padding: 12px 14px; background: #F7F7F7; border: 1px dashed #CCCCCC; border-radius: 4px; display: flex; align-items: center; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #444444; }
+        .btn-demo { background: #FFFFFF; border: 1px solid #111111; color: #111111; padding: 6px 12px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; cursor: pointer; }
+        .btn-demo:hover { background: #111111; color: #FFFFFF; }
+        .alert-msg { padding: 12px 14px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 11px; margin-bottom: 16px; display: none; }
+        .alert-msg.error { display: block; background: #111111; color: #FFFFFF; border-left: 4px solid #777777; }
+        .alert-msg.success { display: block; background: #F0F0F0; color: #111111; border: 1px solid #111111; border-left: 4px solid #111111; }
+        .hidden { display: none !important; }
+        .back-link { display: inline-flex; align-items: center; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #666666; text-decoration: none; margin-bottom: 16px; }
+        .back-link:hover { color: #111111; }
     </style>
 </head>
 <body>
 
-    <!-- LEFT TERMINAL BRIEFING -->
+    <!-- LEFT BRIEFING -->
     <aside class="auth-sidebar">
         <svg class="radar-bg" viewBox="0 0 400 400">
             <circle cx="200" cy="200" r="180" fill="none" stroke="#FFFFFF" stroke-width="1"/>
@@ -404,7 +98,7 @@
         </div>
     </aside>
 
-    <!-- RIGHT AUTHENTICATION PORTAL -->
+    <!-- RIGHT PORTAL -->
     <main class="auth-main">
         <div class="auth-card">
             <a href="landing.html" class="back-link">
@@ -412,14 +106,14 @@
             </a>
 
             <div class="auth-tabs">
-                <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">OFFICER SIGN IN</button>
-                <button class="auth-tab" id="tab-register" onclick="switchTab('register')">REGISTER NEW OFFICER</button>
+                <button class="auth-tab active" id="btn-tab-login" type="button">OFFICER SIGN IN</button>
+                <button class="auth-tab" id="btn-tab-register" type="button">REGISTER NEW OFFICER</button>
             </div>
 
             <div id="alert-box" class="alert-msg"></div>
 
-            <!-- LOGIN FORM -->
-            <form id="login-form" onsubmit="handleLogin(event)">
+            <!-- LOGIN VIEW -->
+            <div id="view-login">
                 <div class="form-header">
                     <h3>Control Tower Sign In</h3>
                     <p>Enter your Maritime Badge ID or Official Email and Security Credentials</p>
@@ -427,74 +121,72 @@
 
                 <div class="form-group">
                     <label><i data-lucide="badge-check"></i> Officer Badge ID or Official Email</label>
-                    <input type="text" id="login-id" class="form-input" placeholder="e.g. ISPS-PK-001 or admin@blueyard.com" required>
+                    <input type="text" id="login-id" class="form-input" placeholder="e.g. ISPS-PK-001 or admin@blueyard.com">
                 </div>
 
                 <div class="form-grid">
                     <div class="form-group">
                         <label><i data-lucide="lock"></i> Password</label>
-                        <input type="password" id="login-password" class="form-input" placeholder="••••••••" required>
+                        <input type="password" id="login-password" class="form-input" placeholder="••••••••">
                     </div>
                     <div class="form-group">
                         <label><i data-lucide="hash"></i> 4-Digit Security PIN</label>
-                        <input type="password" id="login-pin" class="form-input" maxlength="4" placeholder="e.g. 2025" required>
+                        <input type="password" id="login-pin" class="form-input" maxlength="4" placeholder="e.g. 2025">
                     </div>
                 </div>
 
-                <button type="submit" class="btn-submit">
+                <button type="button" class="btn-submit" id="btn-do-login">
                     <i data-lucide="shield"></i> AUTHORIZE & ENTER CONTROL TOWER
                 </button>
 
                 <div class="demo-box">
-                    <span>Quick Demo Officer: <strong>ISPS-PK-001</strong> | PIN: <strong>2025</strong></span>
-                    <button type="button" class="btn-demo" onclick="fillDemoCredentials()">Auto-Fill Demo</button>
+                    <span>Quick Demo: <strong>ISPS-PK-001</strong> | PIN: <strong>2025</strong></span>
+                    <button type="button" class="btn-demo" id="btn-demo-autofill">Auto-Fill & Enter</button>
                 </div>
-            </form>
+            </div>
 
-            <!-- REGISTRATION FORM (COMPREHENSIVE MARITIME OFFICER FIELDS) -->
-            <form id="register-form" class="hidden" onsubmit="handleRegister(event)">
+            <!-- REGISTER VIEW -->
+            <div id="view-register" class="hidden">
                 <div class="form-header">
                     <h3>Commission Control Tower Officer</h3>
-                    <p>Complete all mandatory maritime authority fields to register a new Control Tower Admin</p>
+                    <p>Fill all mandatory maritime authority fields to register a new Control Tower Admin</p>
                 </div>
 
                 <div class="form-grid">
                     <div class="form-group">
                         <label><i data-lucide="user"></i> Officer Full Name</label>
-                        <input type="text" id="reg-name" class="form-input" placeholder="e.g. Capt. Mashood Arshad" required>
+                        <input type="text" id="reg-name" class="form-input" placeholder="Capt. Mashood Arshad">
                     </div>
 
                     <div class="form-group">
                         <label><i data-lucide="id-card"></i> Maritime Badge / ISPS ID</label>
-                        <input type="text" id="reg-badge" class="form-input" placeholder="e.g. ISPS-PK-409" required>
+                        <input type="text" id="reg-badge" class="form-input" placeholder="ISPS-PK-409">
                     </div>
 
                     <div class="form-group">
                         <label><i data-lucide="mail"></i> Official Port Email</label>
-                        <input type="email" id="reg-email" class="form-input" placeholder="officer@blueyard.port.pk" required>
+                        <input type="email" id="reg-email" class="form-input" placeholder="officer@blueyard.port.pk">
                     </div>
 
                     <div class="form-group">
                         <label><i data-lucide="phone"></i> Emergency Hotline / Ext</label>
-                        <input type="text" id="reg-phone" class="form-input" placeholder="+92-300-0000000 / EXT-44" required>
+                        <input type="text" id="reg-phone" class="form-input" placeholder="+92-300-0000000">
                     </div>
 
                     <div class="form-group">
                         <label><i data-lucide="award"></i> Maritime Officer Rank</label>
-                        <select id="reg-rank" class="form-select" required>
-                            <option value="">Select Officer Rank...</option>
+                        <select id="reg-rank" class="form-select">
                             <option value="Chief Harbour Master">Chief Harbour Master</option>
                             <option value="Senior Control Tower Admin">Senior Control Tower Admin</option>
                             <option value="Terminal Operations Director">Terminal Operations Director</option>
                             <option value="Vessel Traffic Services (VTS) Officer">Vessel Traffic Services (VTS) Officer</option>
-                            <option value="ISPS Security & Customs Commander">ISPS Security & Customs Commander</option>
+                            <option value="ISPS Security Commander">ISPS Security Commander</option>
                         </select>
                     </div>
 
                     <div class="form-group">
-                        <label><i data-lucide="building-2"></i> Assigned Terminal Sector</label>
-                        <select id="reg-sector" class="form-select" required>
-                            <option value="">Select Command Sector...</option>
+                        <label><i data-lucide="building-2"></i> Command Sector</label>
+                        <select id="reg-sector" class="form-select">
                             <option value="Central Control Tower (All Terminals)">Central Control Tower (All Terminals)</option>
                             <option value="Terminal Alpha (Container Berths 1-4)">Terminal Alpha (Container Berths 1-4)</option>
                             <option value="Terminal Beta (Reefer & Medical Bay)">Terminal Beta (Reefer & Medical Bay)</option>
@@ -503,18 +195,18 @@
                     </div>
 
                     <div class="form-group">
-                        <label><i data-lucide="radio"></i> VHF Radio Watch Channel</label>
-                        <select id="reg-vhf" class="form-select" required>
-                            <option value="CH-16 (International Distress & Calling)">CH-16 (International Distress & Calling)</option>
+                        <label><i data-lucide="radio"></i> VHF Watch Channel</label>
+                        <select id="reg-vhf" class="form-select">
+                            <option value="CH-16 (Distress & Calling)">CH-16 (Distress & Calling)</option>
                             <option value="CH-12 (Port Operations Control)">CH-12 (Port Operations Control)</option>
                             <option value="CH-14 (Vessel Traffic & Pilotage)">CH-14 (Vessel Traffic & Pilotage)</option>
-                            <option value="CH-68 (Yard Crane & Dispatch)">CH-68 (Yard Crane & Dispatch)</option>
+                            <option value="CH-68 (Yard Dispatch)">CH-68 (Yard Dispatch)</option>
                         </select>
                     </div>
 
                     <div class="form-group">
-                        <label><i data-lucide="clock"></i> Operational Watch Shift</label>
-                        <select id="reg-shift" class="form-select" required>
+                        <label><i data-lucide="clock"></i> Watch Shift</label>
+                        <select id="reg-shift" class="form-select">
                             <option value="Alpha Watch (00:00 - 08:00 UTC)">Alpha Watch (00:00 - 08:00 UTC)</option>
                             <option value="Bravo Watch (08:00 - 16:00 UTC)">Bravo Watch (08:00 - 16:00 UTC)</option>
                             <option value="Charlie Watch (16:00 - 24:00 UTC)">Charlie Watch (16:00 - 24:00 UTC)</option>
@@ -523,36 +215,38 @@
 
                     <div class="form-group">
                         <label><i data-lucide="file-badge"></i> Maritime License No.</label>
-                        <input type="text" id="reg-license" class="form-input" placeholder="e.g. MMD-KHI-99201" required>
+                        <input type="text" id="reg-license" class="form-input" placeholder="MMD-KHI-99201">
                     </div>
 
                     <div class="form-group">
                         <label><i data-lucide="hash"></i> 4-Digit Security PIN</label>
-                        <input type="password" id="reg-pin" class="form-input" maxlength="4" pattern="\d{4}" placeholder="4-digit numeric PIN (e.g. 2025)" required>
+                        <input type="password" id="reg-pin" class="form-input" maxlength="4" placeholder="2025">
                     </div>
 
                     <div class="form-group">
                         <label><i data-lucide="lock"></i> Set Password</label>
-                        <input type="password" id="reg-password" class="form-input" minlength="6" placeholder="Minimum 6 characters" required>
+                        <input type="password" id="reg-password" class="form-input" placeholder="Password">
                     </div>
 
                     <div class="form-group">
                         <label><i data-lucide="check-circle"></i> Confirm Password</label>
-                        <input type="password" id="reg-confirm" class="form-input" minlength="6" placeholder="Re-enter password" required>
+                        <input type="password" id="reg-confirm" class="form-input" placeholder="Confirm password">
                     </div>
                 </div>
 
-                <button type="submit" class="btn-submit">
-                    <i data-lucide="user-check"></i> REGISTER OFFICER & GRANT CLEARANCE
+                <button type="button" class="btn-submit" id="btn-do-register">
+                    <i data-lucide="user-check"></i> REGISTER & ENTER CONTROL TOWER
                 </button>
-            </form>
+            </div>
         </div>
     </main>
 
     <script>
-        lucide.createIcons();
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) lucide.createIcons();
+            initAuth();
+        });
 
-        // Seed Default Chief Admin if storage is empty
         function getRegisteredOfficers() {
             const raw = localStorage.getItem('blueyard_officers');
             let list = raw ? JSON.parse(raw) : [];
@@ -564,11 +258,11 @@
                     phone: '+92-300-1112233',
                     rank: 'Chief Harbour Master',
                     sector: 'Central Control Tower (All Terminals)',
-                    vhf: 'CH-16 (International Distress & Calling)',
+                    vhf: 'CH-16 (Distress & Calling)',
                     shift: 'Bravo Watch (08:00 - 16:00 UTC)',
                     license: 'MMD-KHI-0001',
                     pin: '2025',
-                    password: 'admin123'
+                    password: 'admin'
                 });
                 localStorage.setItem('blueyard_officers', JSON.stringify(list));
             }
@@ -579,76 +273,56 @@
             const box = document.getElementById('alert-box');
             box.textContent = msg;
             box.className = `alert-msg ${type}`;
+            box.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
-        function switchTab(tab) {
-            document.getElementById('alert-box').className = 'alert-msg';
-            if (tab === 'login') {
-                document.getElementById('tab-login').classList.add('active');
-                document.getElementById('tab-register').classList.remove('active');
-                document.getElementById('login-form').classList.remove('hidden');
-                document.getElementById('register-form').classList.add('hidden');
-            } else {
-                document.getElementById('tab-register').classList.add('active');
-                document.getElementById('tab-login').classList.remove('active');
-                document.getElementById('register-form').classList.remove('hidden');
-                document.getElementById('login-form').classList.add('hidden');
-            }
+        function initAuth() {
+            const tabLogin = document.getElementById('btn-tab-login');
+            const tabRegister = document.getElementById('btn-tab-register');
+            const viewLogin = document.getElementById('view-login');
+            const viewRegister = document.getElementById('view-register');
+
+            // Tab Switching
+            tabLogin.addEventListener('click', () => {
+                tabLogin.classList.add('active');
+                tabRegister.classList.remove('active');
+                viewLogin.classList.remove('hidden');
+                viewRegister.classList.add('hidden');
+                document.getElementById('alert-box').className = 'alert-msg';
+            });
+
+            tabRegister.addEventListener('click', () => {
+                tabRegister.classList.add('active');
+                tabLogin.classList.remove('active');
+                viewRegister.classList.remove('hidden');
+                viewLogin.classList.add('hidden');
+                document.getElementById('alert-box').className = 'alert-msg';
+            });
+
+            // Demo Auto-fill Button
+            document.getElementById('btn-demo-autofill').addEventListener('click', () => {
+                document.getElementById('login-id').value = 'ISPS-PK-001';
+                document.getElementById('login-password').value = 'admin';
+                document.getElementById('login-pin').value = '2025';
+                performLogin();
+            });
+
+            // Login Button Click
+            document.getElementById('btn-do-login').addEventListener('click', performLogin);
+
+            // Register Button Click
+            document.getElementById('btn-do-register').addEventListener('click', performRegister);
         }
 
-        function fillDemoCredentials() {
-            document.getElementById('login-id').value = 'ISPS-PK-001';
-            document.getElementById('login-password').value = 'admin123';
-            document.getElementById('login-pin').value = '2025';
-        }
+        function performLogin() {
+            const idInput = (document.getElementById('login-id').value || '').trim().toLowerCase();
+            const passInput = (document.getElementById('login-password').value || '').trim();
+            const pinInput = (document.getElementById('login-pin').value || '').trim();
 
-        function handleRegister(e) {
-            e.preventDefault();
-            const password = document.getElementById('reg-password').value;
-            const confirm = document.getElementById('reg-confirm').value;
-
-            if (password !== confirm) {
-                showAlert('ERROR: Password and Confirm Password do not match.', 'error');
+            if (!idInput || !passInput || !pinInput) {
+                showAlert('ERROR: Please enter Badge ID/Email, Password, and 4-Digit Security PIN.', 'error');
                 return;
             }
-
-            const officers = getRegisteredOfficers();
-            const badge = document.getElementById('reg-badge').value.trim().toUpperCase();
-            const email = document.getElementById('reg-email').value.trim().toLowerCase();
-
-            if (officers.some(o => o.badge.toUpperCase() === badge || o.email.toLowerCase() === email)) {
-                showAlert('ERROR: An officer with this Badge ID or Email is already registered.', 'error');
-                return;
-            }
-
-            const newOfficer = {
-                name: document.getElementById('reg-name').value.trim(),
-                badge: badge,
-                email: email,
-                phone: document.getElementById('reg-phone').value.trim(),
-                rank: document.getElementById('reg-rank').value,
-                sector: document.getElementById('reg-sector').value,
-                vhf: document.getElementById('reg-vhf').value,
-                shift: document.getElementById('reg-shift').value,
-                license: document.getElementById('reg-license').value.trim(),
-                pin: document.getElementById('reg-pin').value.trim(),
-                password: password
-            };
-
-            officers.push(newOfficer);
-            localStorage.setItem('blueyard_officers', JSON.stringify(officers));
-
-            // Switch to login and prefill badge
-            switchTab('login');
-            document.getElementById('login-id').value = newOfficer.badge;
-            showAlert(`COMMISSION APPROVED: Officer ${newOfficer.name} (${newOfficer.badge}) registered. Please sign in.`, 'success');
-        }
-
-        function handleLogin(e) {
-            e.preventDefault();
-            const idInput = document.getElementById('login-id').value.trim().toLowerCase();
-            const passInput = document.getElementById('login-password').value;
-            const pinInput = document.getElementById('login-pin').value.trim();
 
             const officers = getRegisteredOfficers();
             const matched = officers.find(o =>
@@ -658,11 +332,10 @@
             );
 
             if (!matched) {
-                showAlert('ACCESS DENIED: Invalid Officer Badge/Email, Password, or 4-Digit Security PIN.', 'error');
+                showAlert('ACCESS DENIED: Invalid Officer Credentials or Security PIN.', 'error');
                 return;
             }
 
-            // Save active officer session
             localStorage.setItem('blueyard_active_officer', JSON.stringify({
                 name: matched.name,
                 badge: matched.badge,
@@ -672,7 +345,63 @@
                 loginTime: new Date().toISOString()
             }));
 
-            window.location.href = 'index.html';
+            showAlert(`ACCESS GRANTED: Welcome ${matched.name}. Initializing Control Tower...`, 'success');
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 300);
+        }
+
+        function performRegister() {
+            const name = (document.getElementById('reg-name').value || '').trim();
+            const badge = (document.getElementById('reg-badge').value || '').trim().toUpperCase();
+            const email = (document.getElementById('reg-email').value || '').trim().toLowerCase();
+            const phone = (document.getElementById('reg-phone').value || '').trim();
+            const rank = document.getElementById('reg-rank').value;
+            const sector = document.getElementById('reg-sector').value;
+            const vhf = document.getElementById('reg-vhf').value;
+            const shift = document.getElementById('reg-shift').value;
+            const license = (document.getElementById('reg-license').value || '').trim();
+            const pin = (document.getElementById('reg-pin').value || '').trim();
+            const password = (document.getElementById('reg-password').value || '').trim();
+            const confirm = (document.getElementById('reg-confirm').value || '').trim();
+
+            if (!name || !badge || !email || !pin || !password) {
+                showAlert('ERROR: Please fill in all required fields (Name, Badge ID, Email, PIN, Password).', 'error');
+                return;
+            }
+
+            if (password !== confirm) {
+                showAlert('ERROR: Password and Confirm Password do not match.', 'error');
+                return;
+            }
+
+            const officers = getRegisteredOfficers();
+            if (officers.some(o => o.badge.toUpperCase() === badge || o.email.toLowerCase() === email)) {
+                showAlert('ERROR: An officer with this Badge ID or Email already exists.', 'error');
+                return;
+            }
+
+            const newOfficer = {
+                name, badge, email, phone, rank, sector, vhf, shift, license, pin, password
+            };
+
+            officers.push(newOfficer);
+            localStorage.setItem('blueyard_officers', JSON.stringify(officers));
+
+            // Instant auto login
+            localStorage.setItem('blueyard_active_officer', JSON.stringify({
+                name: newOfficer.name,
+                badge: newOfficer.badge,
+                rank: newOfficer.rank,
+                sector: newOfficer.sector,
+                vhf: newOfficer.vhf,
+                loginTime: new Date().toISOString()
+            }));
+
+            showAlert(`COMMISSION GRANTED: Welcome ${newOfficer.name}! Entering Control Tower...`, 'success');
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 300);
         }
     </script>
 </body>
