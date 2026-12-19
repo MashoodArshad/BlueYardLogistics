@@ -1,345 +1,1327 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Blue Yard Logistics — Intelligent Maritime Operations</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/landing.css">
-    <script src="https://unpkg.com/lucide@latest"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blue Yard Logistics | Autonomous Maritime Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Three.js r128 for Persistent 4K Cinematic 3D Background -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #040d1a;
+      --bg-deep: #071930;
+      --glass-card: rgba(6, 19, 37, 0.42);
+      --glass-card-hover: rgba(11, 31, 58, 0.62);
+      --glass-border: rgba(20, 184, 166, 0.35);
+      --glass-border-hover: rgba(20, 184, 166, 0.75);
+      --teal: #14B8A6;
+      --teal-glow: rgba(20, 184, 166, 0.45);
+      --cyan: #06B6D4;
+      --green: #10B981;
+      --amber: #F59E0B;
+      --text-main: #F8FAFC;
+      --text-muted: #CBD5E1;
+      --text-dim: #94A3B8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #040d1a;
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ============================================================
+       PERSISTENT 4K 3D WEBGL CANVAS (RUNS DURING INTRO & ON LANDING PAGE!)
+       ============================================================ */
+    #canvas-3d-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       5-SECOND INTRO HUD OVERLAY (FADES OUT TO REVEAL LANDING PAGE)
+       ============================================================ */
+    #intro-3d-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(circle, transparent 45%, rgba(2, 8, 18, 0.85) 100%);
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.9s;
+      overflow: hidden;
+    }
+
+    #intro-3d-overlay.intro-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-hud {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      padding: 28px 42px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .intro-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .intro-brand-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, #14B8A6, #06B6D4);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #061325;
+      box-shadow: 0 0 20px var(--teal-glow);
+    }
+    .intro-brand-text {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #F8FAFC;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+    }
+
+    .intro-skip-btn {
+      background: rgba(6, 19, 37, 0.7);
+      border: 1px solid rgba(20, 184, 166, 0.5);
+      color: #5EEAD4;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
+    }
+    .intro-skip-btn:hover {
+      background: rgba(20, 184, 166, 0.25);
+      border-color: #14B8A6;
+      transform: translateY(-1px);
+    }
+
+    .intro-center-title {
+      position: absolute;
+      top: 15%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 10;
+      pointer-events: none;
+      width: 90%;
+    }
+    .intro-system-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: #5EEAD4;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      text-shadow: 0 0 16px rgba(20, 184, 166, 0.9);
+    }
+    .intro-main-heading {
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #FFFFFF;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.9);
+    }
+
+    .intro-telemetry-box {
+      position: relative;
+      z-index: 10;
+      width: 92%;
+      max-width: 600px;
+      margin-bottom: 36px;
+      background: rgba(6, 19, 37, 0.75);
+      border: 1px solid rgba(20, 184, 166, 0.4);
+      backdrop-filter: blur(16px);
+      border-radius: 12px;
+      padding: 16px 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
+    }
+
+    .intro-progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: #94A3B8;
+      margin-bottom: 10px;
+    }
+    .intro-status-text {
+      color: #5EEAD4;
+      font-weight: 600;
+    }
+
+    .intro-progress-bar-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 9999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .intro-progress-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #0d9488, #14b8a6, #06b6d4, #10b981);
+      box-shadow: 0 0 14px #14B8A6;
+      border-radius: 9999px;
+      transition: width 0.08s linear;
+    }
+
+    .intro-sub-telemetry {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      color: #94A3B8;
+    }
+
+    /* ============================================================
+       END-LEVEL CINEMATIC HUD & PORT SVG OVERLAY (FIXED ON LANDING PAGE)
+       ============================================================ */
+    .hero-port-bg {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.78;
+      overflow: hidden;
+    }
+
+    .hero-port-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Live Keyframe Animations */
+    @keyframes vesselSail {
+      0% { transform: translateX(-1400px); }
+      100% { transform: translateX(2100px); }
+    }
+    .anim-vessel {
+      animation: vesselSail 25s linear infinite;
+    }
+
+    @keyframes vesselSailReverse {
+      0% { transform: translateX(2100px) scaleX(-1); }
+      100% { transform: translateX(-1400px) scaleX(-1); }
+    }
+    .anim-vessel-2 {
+      animation: vesselSailReverse 34s linear infinite;
+    }
+
+    @keyframes craneTrolley {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(125px); }
+    }
+    .anim-trolley-1 { animation: craneTrolley 8s ease-in-out infinite; }
+    .anim-trolley-2 { animation: craneTrolley 11s ease-in-out infinite 2s; }
+    .anim-trolley-3 { animation: craneTrolley 9s ease-in-out infinite 4s; }
+
+    @keyframes truckDriveQuay {
+      0% { transform: translateX(-250px); }
+      100% { transform: translateX(2100px); }
+    }
+    .anim-quay-truck-1 { animation: truckDriveQuay 16s linear infinite; }
+    .anim-quay-truck-2 { animation: truckDriveQuay 21s linear infinite 6s; }
+
+    @keyframes waveRoll1 {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes waveRoll2 {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(50%); }
+    }
+    .anim-wave-1 { animation: waveRoll1 13s linear infinite; }
+    .anim-wave-2 { animation: waveRoll2 17s linear infinite; }
+    .anim-wave-3 { animation: waveRoll1 21s linear infinite; }
+
+    @keyframes radarSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .anim-radar {
+      transform-origin: 960px 440px;
+      animation: radarSpin 9s linear infinite;
+    }
+
+    @keyframes blipPulse {
+      0%, 100% { opacity: 0.25; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.35); }
+    }
+    .radar-blip-glow {
+      animation: blipPulse 2.4s ease-in-out infinite;
+    }
+
+    /* ============================================================
+       LANDING PAGE GLASS UI (TRANSLUCENT SO 3D + SVG SHINE THROUGH)
+       ============================================================ */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      background: rgba(4, 13, 26, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--glass-border);
+      z-index: 100;
+      padding: 16px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #14B8A6, #06B6D4);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #061325;
+      box-shadow: 0 0 18px var(--teal-glow);
+    }
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .brand-tag {
+      font-size: 0.7rem;
+      background: rgba(20, 184, 166, 0.18);
+      border: 1px solid rgba(20, 184, 166, 0.45);
+      color: #5EEAD4;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .nav-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: color 0.2s ease;
+    }
+    .nav-link:hover {
+      color: #5EEAD4;
+    }
+
+    .btn-login-gate {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #0d9488, #14b8a6, #06b6d4);
+      color: #04101e;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 10px 22px;
+      border-radius: 8px;
+      text-decoration: none;
+      box-shadow: 0 4px 20px var(--teal-glow);
+      transition: all 0.25s ease;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-login-gate:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(20, 184, 166, 0.65);
+      color: #020810;
+    }
+
+    /* Main Content Wrapper */
+    .main-wrapper {
+      position: relative;
+      z-index: 10;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 50px 24px 80px 24px;
+    }
+
+    /* Hero Section */
+    .hero-section {
+      text-align: center;
+      padding: 45px 20px 65px 20px;
+    }
+
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(6, 19, 37, 0.55);
+      border: 1px solid rgba(20, 184, 166, 0.45);
+      padding: 7px 16px;
+      border-radius: 9999px;
+      color: #5EEAD4;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      margin-bottom: 24px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 0 20px rgba(20, 184, 166, 0.2);
+    }
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10B981;
+      box-shadow: 0 0 12px #10B981;
+    }
+
+    .hero-title {
+      font-size: 3.5rem;
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -1.5px;
+      margin-bottom: 20px;
+      color: #FFFFFF;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.85);
+    }
+    .hero-title span {
+      background: linear-gradient(135deg, #5EEAD4 0%, #38BDF8 50%, #10B981 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 1.15rem;
+      color: #E2E8F0;
+      max-width: 740px;
+      margin: 0 auto 36px auto;
+      line-height: 1.65;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+    }
+
+    .hero-cta-group {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 50px;
+    }
+
+    .btn-secondary-glass {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(6, 19, 37, 0.55);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 12px 24px;
+      border-radius: 8px;
+      text-decoration: none;
+      backdrop-filter: blur(8px);
+      transition: all 0.25s ease;
+    }
+    .btn-secondary-glass:hover {
+      background: rgba(20, 184, 166, 0.22);
+      border-color: #14B8A6;
+      color: #5EEAD4;
+      transform: translateY(-2px);
+    }
+
+    /* Live Stat Bar (Translucent Glass) */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 65px;
+    }
+
+    .stat-card-glass {
+      background: var(--glass-card);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 22px;
+      border-radius: 14px;
+      text-align: left;
+      transition: all 0.25s ease;
+      box-shadow: 0 8px 32px rgba(2, 8, 18, 0.55);
+    }
+    .stat-card-glass:hover {
+      background: var(--glass-card-hover);
+      border-color: var(--glass-border-hover);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(20, 184, 166, 0.28);
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #CBD5E1;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .stat-value {
+      font-size: 1.95rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      font-family: 'JetBrains Mono', monospace;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+    }
+    .stat-caption {
+      font-size: 0.75rem;
+      color: #5EEAD4;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    /* Features Grid (Translucent Glass) */
+    .section-heading {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .section-title {
+      font-size: 2.1rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+      color: #FFFFFF;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.8);
+    }
+    .section-sub {
+      color: #CBD5E1;
+      font-size: 1rem;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-bottom: 70px;
+    }
+
+    .feature-card {
+      background: var(--glass-card);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 28px;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(2, 8, 18, 0.55);
+      transition: all 0.25s ease;
+    }
+    .feature-card:hover {
+      background: var(--glass-card-hover);
+      border-color: var(--glass-border-hover);
+      transform: translateY(-5px);
+      box-shadow: 0 12px 36px rgba(20, 184, 166, 0.28);
+    }
+    .feature-icon-wrap {
+      width: 48px;
+      height: 48px;
+      background: rgba(20, 184, 166, 0.2);
+      border: 1px solid rgba(20, 184, 166, 0.45);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #5EEAD4;
+      margin-bottom: 18px;
+      box-shadow: 0 0 16px rgba(20, 184, 166, 0.25);
+    }
+    .feature-title {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 10px;
+    }
+    .feature-desc {
+      color: #E2E8F0;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    /* Footer (Glass) */
+    .landing-footer {
+      position: relative;
+      z-index: 10;
+      background: rgba(4, 13, 26, 0.65);
+      border-top: 1px solid var(--glass-border);
+      padding: 28px 40px;
+      backdrop-filter: blur(12px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .hero-title { font-size: 2.3rem; }
+      .stats-bar { grid-template-columns: repeat(2, 1fr); }
+      .feature-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
 
-    <!-- ============== CINEMATIC MARITIME BACKGROUND ============== -->
-    <div class="scene">
-        <!-- Sky Layer with gradient atmosphere -->
-        <div class="scene-sky"></div>
-        
-        <!-- Distant atmospheric haze -->
-        <div class="scene-haze"></div>
+  <!-- ============================================================
+       PERSISTENT 4K 3D WEBGL SCENE (RUNS DURING 5s INTRO + ON LANDING PAGE!)
+       ============================================================ -->
+  <div id="canvas-3d-container"></div>
 
-        <!-- Distant warehouses / port buildings on horizon -->
-        <svg class="scene-horizon" viewBox="0 0 1920 220" preserveAspectRatio="xMidYMid slice">
-            <defs>
-                <linearGradient id="buildingGradient" x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="0%" stop-color="#2A4668" stop-opacity="0.85"/>
-                    <stop offset="100%" stop-color="#1A2E4A" stop-opacity="0.95"/>
-                </linearGradient>
-            </defs>
-            <!-- Horizon warehouse silhouette -->
-            <polygon points="0,220 0,180 80,180 80,160 160,160 160,170 240,170 240,140 340,140 340,170 420,170 420,155 520,155 520,175 620,175 620,145 720,145 720,165 820,165 820,150 920,150 920,170 1020,170 1020,135 1120,135 1120,160 1220,160 1220,170 1320,170 1320,145 1420,145 1420,165 1520,165 1520,175 1620,175 1620,155 1720,155 1720,170 1820,170 1820,160 1920,160 1920,220" fill="url(#buildingGradient)"/>
-            <!-- Window lights -->
-            <g fill="#F5C97A" opacity="0.75">
-                <rect x="90" y="170" width="3" height="3"/>
-                <rect x="170" y="165" width="3" height="3"/>
-                <rect x="250" y="150" width="3" height="3"/>
-                <rect x="270" y="150" width="3" height="3"/>
-                <rect x="350" y="155" width="3" height="3"/>
-                <rect x="430" y="162" width="3" height="3"/>
-                <rect x="530" y="162" width="3" height="3"/>
-                <rect x="630" y="155" width="3" height="3"/>
-                <rect x="730" y="152" width="3" height="3"/>
-                <rect x="830" y="157" width="3" height="3"/>
-                <rect x="930" y="158" width="3" height="3"/>
-                <rect x="1030" y="145" width="3" height="3"/>
-                <rect x="1130" y="150" width="3" height="3"/>
-                <rect x="1230" y="162" width="3" height="3"/>
-                <rect x="1330" y="155" width="3" height="3"/>
-                <rect x="1430" y="155" width="3" height="3"/>
-                <rect x="1530" y="167" width="3" height="3"/>
-                <rect x="1630" y="162" width="3" height="3"/>
-                <rect x="1730" y="162" width="3" height="3"/>
-                <rect x="1830" y="162" width="3" height="3"/>
-            </g>
-        </svg>
-
-        <!-- Port cranes layer -->
-        <svg class="scene-cranes" viewBox="0 0 1920 400" preserveAspectRatio="xMidYMid slice">
-            <defs>
-                <linearGradient id="craneGradient" x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="0%" stop-color="#D97706"/>
-                    <stop offset="100%" stop-color="#92400E"/>
-                </linearGradient>
-            </defs>
-            
-            <!-- Crane 1 -->
-            <g class="crane crane-1">
-                <rect x="150" y="100" width="4" height="280" fill="#1A2E4A"/>
-                <rect x="180" y="100" width="4" height="280" fill="#1A2E4A"/>
-                <polygon points="100,100 230,100 215,80 115,80" fill="url(#craneGradient)"/>
-                <rect x="60" y="95" width="300" height="4" fill="#1A2E4A"/>
-                <!-- Hanging line -->
-                <line x1="200" y1="100" x2="200" y2="200" stroke="#1A2E4A" stroke-width="1" class="crane-cable"/>
-                <rect x="192" y="200" width="16" height="12" fill="#D97706" class="crane-container"/>
-            </g>
-            
-            <!-- Crane 2 -->
-            <g class="crane crane-2">
-                <rect x="450" y="80" width="4" height="300" fill="#1A2E4A"/>
-                <rect x="480" y="80" width="4" height="300" fill="#1A2E4A"/>
-                <polygon points="400,80 530,80 515,60 415,60" fill="url(#craneGradient)"/>
-                <rect x="360" y="75" width="300" height="4" fill="#1A2E4A"/>
-                <line x1="500" y1="80" x2="500" y2="250" stroke="#1A2E4A" stroke-width="1" class="crane-cable"/>
-                <rect x="492" y="250" width="16" height="12" fill="#D97706" class="crane-container"/>
-            </g>
-
-            <!-- Crane 3 -->
-            <g class="crane crane-3">
-                <rect x="1300" y="110" width="4" height="270" fill="#1A2E4A"/>
-                <rect x="1330" y="110" width="4" height="270" fill="#1A2E4A"/>
-                <polygon points="1250,110 1380,110 1365,90 1265,90" fill="url(#craneGradient)"/>
-                <rect x="1210" y="105" width="300" height="4" fill="#1A2E4A"/>
-                <line x1="1350" y1="110" x2="1350" y2="190" stroke="#1A2E4A" stroke-width="1" class="crane-cable"/>
-                <rect x="1342" y="190" width="16" height="12" fill="#D97706" class="crane-container"/>
-            </g>
-
-            <!-- Crane 4 -->
-            <g class="crane crane-4">
-                <rect x="1600" y="90" width="4" height="290" fill="#1A2E4A"/>
-                <rect x="1630" y="90" width="4" height="290" fill="#1A2E4A"/>
-                <polygon points="1550,90 1680,90 1665,70 1565,70" fill="url(#craneGradient)"/>
-                <rect x="1510" y="85" width="300" height="4" fill="#1A2E4A"/>
-                <line x1="1650" y1="90" x2="1650" y2="220" stroke="#1A2E4A" stroke-width="1" class="crane-cable"/>
-                <rect x="1642" y="220" width="16" height="12" fill="#D97706" class="crane-container"/>
-            </g>
-        </svg>
-
-        <!-- Container stacks on docks -->
-        <svg class="scene-containers" viewBox="0 0 1920 300" preserveAspectRatio="xMidYMid slice">
-            <!-- Container stack cluster 1 -->
-            <g>
-                <rect x="700" y="220" width="40" height="15" fill="#C4423D"/>
-                <rect x="740" y="220" width="40" height="15" fill="#2563EB"/>
-                <rect x="780" y="220" width="40" height="15" fill="#16A34A"/>
-                <rect x="700" y="205" width="40" height="15" fill="#D97706"/>
-                <rect x="740" y="205" width="40" height="15" fill="#C4423D"/>
-                <rect x="780" y="205" width="40" height="15" fill="#2563EB"/>
-            </g>
-            <!-- Container stack cluster 2 -->
-            <g>
-                <rect x="950" y="225" width="40" height="15" fill="#16A34A"/>
-                <rect x="990" y="225" width="40" height="15" fill="#D97706"/>
-                <rect x="1030" y="225" width="40" height="15" fill="#C4423D"/>
-                <rect x="950" y="210" width="40" height="15" fill="#2563EB"/>
-                <rect x="990" y="210" width="40" height="15" fill="#16A34A"/>
-            </g>
-            <!-- Container stack cluster 3 -->
-            <g>
-                <rect x="1100" y="230" width="40" height="15" fill="#D97706"/>
-                <rect x="1140" y="230" width="40" height="15" fill="#C4423D"/>
-                <rect x="1180" y="230" width="40" height="15" fill="#2563EB"/>
-                <rect x="1100" y="215" width="40" height="15" fill="#16A34A"/>
-                <rect x="1140" y="215" width="40" height="15" fill="#D97706"/>
-            </g>
-        </svg>
-
-        <!-- Moving vessel ship -->
-        <svg class="scene-vessel" viewBox="0 0 500 180" preserveAspectRatio="xMidYMid meet">
-            <!-- Vessel hull -->
-            <polygon points="20,110 480,110 460,140 40,140" fill="#1A2E4A"/>
-            <!-- Vessel deck -->
-            <rect x="30" y="90" width="440" height="20" fill="#2A4668"/>
-            <!-- Containers on deck -->
-            <g>
-                <rect x="60" y="60" width="24" height="30" fill="#C4423D"/>
-                <rect x="86" y="60" width="24" height="30" fill="#2563EB"/>
-                <rect x="112" y="60" width="24" height="30" fill="#16A34A"/>
-                <rect x="138" y="60" width="24" height="30" fill="#D97706"/>
-                <rect x="164" y="60" width="24" height="30" fill="#C4423D"/>
-                <rect x="190" y="60" width="24" height="30" fill="#2563EB"/>
-                <rect x="216" y="60" width="24" height="30" fill="#16A34A"/>
-                <rect x="242" y="60" width="24" height="30" fill="#D97706"/>
-                <rect x="268" y="60" width="24" height="30" fill="#C4423D"/>
-                <rect x="294" y="60" width="24" height="30" fill="#2563EB"/>
-                <rect x="320" y="60" width="24" height="30" fill="#16A34A"/>
-                <rect x="346" y="60" width="24" height="30" fill="#D97706"/>
-                <rect x="372" y="60" width="24" height="30" fill="#C4423D"/>
-                <rect x="398" y="60" width="24" height="30" fill="#2563EB"/>
-                <!-- Second row -->
-                <rect x="86" y="30" width="24" height="30" fill="#16A34A"/>
-                <rect x="112" y="30" width="24" height="30" fill="#D97706"/>
-                <rect x="138" y="30" width="24" height="30" fill="#2563EB"/>
-                <rect x="164" y="30" width="24" height="30" fill="#C4423D"/>
-                <rect x="190" y="30" width="24" height="30" fill="#16A34A"/>
-                <rect x="216" y="30" width="24" height="30" fill="#D97706"/>
-                <rect x="242" y="30" width="24" height="30" fill="#2563EB"/>
-                <rect x="268" y="30" width="24" height="30" fill="#C4423D"/>
-                <rect x="294" y="30" width="24" height="30" fill="#16A34A"/>
-                <rect x="320" y="30" width="24" height="30" fill="#D97706"/>
-            </g>
-            <!-- Captain bridge -->
-            <rect x="410" y="40" width="50" height="50" fill="#F0F4F8"/>
-            <rect x="420" y="50" width="30" height="6" fill="#2A4668"/>
-            <rect x="420" y="62" width="30" height="6" fill="#2A4668"/>
-            <!-- Antenna -->
-            <rect x="434" y="20" width="2" height="20" fill="#1A2E4A"/>
-            <!-- Nav light -->
-            <circle cx="435" cy="18" r="2" fill="#FFC847" class="vessel-light"/>
-        </svg>
-
-        <!-- Water surface -->
-        <div class="scene-water">
-            <div class="water-wave wave-1"></div>
-            <div class="water-wave wave-2"></div>
-            <div class="water-wave wave-3"></div>
+  <!-- ============================================================
+       5-SECOND INTRO HUD OVERLAY (DISSOLVES SMOOTHLY AFTER 5.0s)
+       ============================================================ -->
+  <div id="intro-3d-overlay">
+    <div class="intro-hud">
+      <div class="intro-brand">
+        <div class="intro-brand-icon">
+          <i data-lucide="anchor" style="width: 20px; height: 20px;"></i>
         </div>
-
-        <!-- Dark depth overlay for UI legibility -->
-        <div class="scene-overlay"></div>
+        <div class="intro-brand-text">MV BLUE YARD SOVEREIGN &bull; 4K LIVE TELEMETRY</div>
+      </div>
+      <button class="intro-skip-btn" onclick="dismissIntro()">SKIP INTRO [ESC]</button>
     </div>
 
-    <!-- ============== FLOATING NAVIGATION ============== -->
-    <nav class="landing-nav" id="landing-nav">
-        <div class="nav-brand">
-            <span class="nav-logo-mark">BY</span>
-            <div class="nav-brand-text">
-                <span class="nav-brand-title">BLUE YARD</span>
-                <span class="nav-brand-sub">LOGISTICS</span>
-            </div>
-        </div>
-        <ul class="nav-links">
-            <li><a href="#operations">Operations</a></li>
-            <li><a href="#intelligence">Intelligence</a></li>
-            <li><a href="#platform">Platform</a></li>
-            <li><a href="#network">Network</a></li>
-        </ul>
-        <a href="index.html" class="nav-cta">
-            Control Tower
-            <i data-lucide="arrow-up-right"></i>
+    <div class="intro-center-title">
+      <div class="intro-system-tag">AUTONOMOUS MARITIME LOGISTICS HUB &bull; IMO 9834210</div>
+      <h2 class="intro-main-heading">BLUE YARD TERMINAL COMMAND</h2>
+    </div>
+
+    <div class="intro-telemetry-box">
+      <div class="intro-progress-header">
+        <span id="intro-status" class="intro-status-text">APPROACHING DEEP-WATER BERTH 01...</span>
+        <span id="intro-timer" style="color: #14B8A6; font-weight: 700;">5.0s</span>
+      </div>
+      <div class="intro-progress-bar-track">
+        <div id="intro-progress-fill" class="intro-progress-bar-fill"></div>
+      </div>
+      <div class="intro-sub-telemetry">
+        <span>SPEED: 18.4 KNOTS</span>
+        <span>CARGO: 14,200 TEU</span>
+        <span>ISPS SECURITY: LEVEL 1</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       END-LEVEL CINEMATIC PORT & RADAR HUD OVERLAY (ALWAYS LIVE ON LANDING PAGE)
+       ============================================================ -->
+  <div class="hero-port-bg">
+    <svg class="hero-port-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="radarGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#14B8A6" stop-opacity="0.22"/>
+          <stop offset="65%" stop-color="#06B6D4" stop-opacity="0.06"/>
+          <stop offset="100%" stop-color="#040d1a" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="radarSweepBeam" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#14B8A6" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#14B8A6" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Center Tactical Maritime Radar HUD -->
+      <circle cx="960" cy="440" r="390" fill="url(#radarGlow)"/>
+      <circle cx="960" cy="440" r="370" fill="none" stroke="#14B8A6" stroke-width="1.2" stroke-dasharray="6,10" opacity="0.45"/>
+      <circle cx="960" cy="440" r="260" fill="none" stroke="#06B6D4" stroke-width="1" stroke-dasharray="3,8" opacity="0.35"/>
+      <circle cx="960" cy="440" r="145" fill="none" stroke="#10B981" stroke-width="1" opacity="0.28"/>
+      <line x1="550" y1="440" x2="1370" y2="440" stroke="#14B8A6" stroke-width="0.7" opacity="0.25"/>
+      <line x1="960" y1="50" x2="960" y2="830" stroke="#14B8A6" stroke-width="0.7" opacity="0.25"/>
+
+      <!-- Rotating Radar Sweep Cone & Line -->
+      <g class="anim-radar">
+        <path d="M 960,440 L 1330,440 A 370,370 0 0,1 1221,701 Z" fill="url(#radarSweepBeam)"/>
+        <line x1="960" y1="440" x2="1330" y2="440" stroke="#5EEAD4" stroke-width="2.5" opacity="0.85"/>
+      </g>
+
+      <!-- Live Pulsing Vessel Radar Targets -->
+      <circle class="radar-blip-glow" cx="780" cy="310" r="5" fill="#10B981"/>
+      <circle class="radar-blip-glow" cx="1140" cy="360" r="5" fill="#F59E0B" style="animation-delay: 0.7s;"/>
+      <circle class="radar-blip-glow" cx="840" cy="560" r="4.5" fill="#5EEAD4" style="animation-delay: 1.4s;"/>
+      <circle class="radar-blip-glow" cx="1090" cy="250" r="4.5" fill="#14B8A6" style="animation-delay: 1.9s;"/>
+
+      <!-- Distant Port Quay Highway & Berth Line -->
+      <line x1="0" y1="735" x2="1920" y2="735" stroke="#14B8A6" stroke-width="2.5" opacity="0.65"/>
+      <line x1="0" y1="752" x2="1920" y2="752" stroke="#06B6D4" stroke-width="1" stroke-dasharray="18,14" opacity="0.45"/>
+
+      <!-- Gantry Crane 1 (Left Berth) -->
+      <g transform="translate(140, 465)">
+        <line x1="0" y1="270" x2="45" y2="20" stroke="#14B8A6" stroke-width="3.5" opacity="0.7"/>
+        <line x1="130" y1="270" x2="85" y2="20" stroke="#14B8A6" stroke-width="3.5" opacity="0.7"/>
+        <line x1="18" y1="150" x2="112" y2="150" stroke="#06B6D4" stroke-width="2" opacity="0.5"/>
+        <line x1="-20" y1="20" x2="290" y2="20" stroke="#5EEAD4" stroke-width="5" opacity="0.85"/>
+        <line x1="45" y1="20" x2="65" y2="-25" stroke="#14B8A6" stroke-width="3" opacity="0.7"/>
+        <line x1="65" y1="-25" x2="270" y2="20" stroke="#14B8A6" stroke-width="1.5" opacity="0.6"/>
+        <g class="anim-trolley-1">
+          <rect x="70" y="14" width="26" height="12" fill="#F59E0B"/>
+          <line x1="83" y1="26" x2="83" y2="105" stroke="#F59E0B" stroke-width="2" stroke-dasharray="3,2"/>
+          <rect x="68" y="105" width="30" height="15" fill="#14B8A6" stroke="#5EEAD4" stroke-width="1"/>
+        </g>
+      </g>
+
+      <!-- Gantry Crane 2 (Right Berth) -->
+      <g transform="translate(1460, 465)">
+        <line x1="0" y1="270" x2="45" y2="20" stroke="#14B8A6" stroke-width="3.5" opacity="0.7"/>
+        <line x1="130" y1="270" x2="85" y2="20" stroke="#14B8A6" stroke-width="3.5" opacity="0.7"/>
+        <line x1="18" y1="150" x2="112" y2="150" stroke="#06B6D4" stroke-width="2" opacity="0.5"/>
+        <line x1="-30" y1="20" x2="280" y2="20" stroke="#5EEAD4" stroke-width="5" opacity="0.85"/>
+        <line x1="45" y1="20" x2="65" y2="-25" stroke="#14B8A6" stroke-width="3" opacity="0.7"/>
+        <line x1="65" y1="-25" x2="260" y2="20" stroke="#14B8A6" stroke-width="1.5" opacity="0.6"/>
+        <g class="anim-trolley-2">
+          <rect x="65" y="14" width="26" height="12" fill="#10B981"/>
+          <line x1="78" y1="26" x2="78" y2="115" stroke="#10B981" stroke-width="2" stroke-dasharray="3,2"/>
+          <rect x="63" y="115" width="30" height="15" fill="#06B6D4" stroke="#5EEAD4" stroke-width="1"/>
+        </g>
+      </g>
+
+      <!-- Autonomous Port Trucks Driving Along Quay Highway -->
+      <g class="anim-quay-truck-1" transform="translate(0, 716)">
+        <rect x="0" y="0" width="46" height="14" rx="2" fill="#14B8A6" opacity="0.9"/>
+        <rect x="48" y="3" width="14" height="11" rx="2" fill="#F59E0B" opacity="0.95"/>
+        <circle cx="10" cy="16" r="3.5" fill="#5EEAD4"/>
+        <circle cx="38" cy="16" r="3.5" fill="#5EEAD4"/>
+        <circle cx="55" cy="16" r="3.5" fill="#5EEAD4"/>
+        <polygon points="62,6 95,0 95,16 62,12" fill="#5EEAD4" opacity="0.35"/>
+      </g>
+
+      <g class="anim-quay-truck-2" transform="translate(0, 716)">
+        <rect x="0" y="0" width="46" height="14" rx="2" fill="#06B6D4" opacity="0.9"/>
+        <rect x="48" y="3" width="14" height="11" rx="2" fill="#10B981" opacity="0.95"/>
+        <circle cx="10" cy="16" r="3.5" fill="#5EEAD4"/>
+        <circle cx="38" cy="16" r="3.5" fill="#5EEAD4"/>
+        <circle cx="55" cy="16" r="3.5" fill="#5EEAD4"/>
+        <polygon points="62,6 95,0 95,16 62,12" fill="#5EEAD4" opacity="0.35"/>
+      </g>
+
+      <!-- Animated Sailing Container Vessel 1 (Left to Right) -->
+      <g class="anim-vessel" transform="translate(0, 665)">
+        <path d="M 60,65 L 140,88 L 680,88 L 745,38 L 765,38 L 720,88 L 70,88 Z" fill="#07223f" stroke="#14B8A6" stroke-width="2.2" opacity="0.92"/>
+        <rect x="630" y="-4" width="46" height="44" fill="#061325" stroke="#06B6D4" stroke-width="1.8"/>
+        <rect x="638" y="4" width="30" height="10" fill="#5EEAD4"/>
+        <line x1="652" y1="-4" x2="652" y2="-24" stroke="#14B8A6" stroke-width="2.5"/>
+        <rect x="180" y="20" width="60" height="24" fill="#14B8A6"/>
+        <rect x="245" y="20" width="60" height="24" fill="#06B6D4"/>
+        <rect x="310" y="20" width="60" height="24" fill="#10B981"/>
+        <rect x="375" y="20" width="60" height="24" fill="#F59E0B"/>
+        <rect x="440" y="20" width="60" height="24" fill="#0284C7"/>
+        <rect x="505" y="20" width="60" height="24" fill="#14B8A6"/>
+        <rect x="210" y="-5" width="60" height="23" fill="#06B6D4"/>
+        <rect x="275" y="-5" width="60" height="23" fill="#F59E0B"/>
+        <rect x="340" y="-5" width="60" height="23" fill="#10B981"/>
+        <rect x="405" y="-5" width="60" height="23" fill="#14B8A6"/>
+        <rect x="470" y="-5" width="60" height="23" fill="#38BDF8"/>
+      </g>
+
+      <!-- Animated Horizon Vessel 2 (Right to Left) -->
+      <g class="anim-vessel-2" transform="translate(0, 690) scale(0.65)">
+        <path d="M 60,65 L 140,88 L 620,88 L 680,42 L 640,88 L 70,88 Z" fill="#061b33" stroke="#06B6D4" stroke-width="2" opacity="0.75"/>
+        <rect x="550" y="6" width="38" height="36" fill="#061325" stroke="#14B8A6" stroke-width="1.5"/>
+        <rect x="190" y="22" width="55" height="22" fill="#06B6D4" opacity="0.8"/>
+        <rect x="250" y="22" width="55" height="22" fill="#10B981" opacity="0.8"/>
+        <rect x="310" y="22" width="55" height="22" fill="#F59E0B" opacity="0.8"/>
+        <rect x="370" y="22" width="55" height="22" fill="#14B8A6" opacity="0.8"/>
+      </g>
+
+      <!-- Animated Glowing Ocean Waves -->
+      <g transform="translate(0, 745)">
+        <path class="anim-wave-1" d="M 0,20 Q 240,0 480,20 T 960,20 T 1440,20 T 1920,20 T 2400,20 T 2880,20 T 3360,20 T 3840,20 L 3840,360 L 0,360 Z" fill="#041a33" stroke="#14B8A6" stroke-width="1.2" opacity="0.55"/>
+        <path class="anim-wave-2" d="M -960,50 Q -720,28 -480,50 T 0,50 T 480,50 T 960,50 T 1440,50 T 1920,50 T 2400,50 T 2880,50 L 2880,360 L -960,360 Z" fill="#062244" stroke="#06B6D4" stroke-width="1" opacity="0.45"/>
+        <path class="anim-wave-3" d="M 0,85 Q 240,65 480,85 T 960,85 T 1440,85 T 1920,85 T 2400,85 T 2880,85 T 3360,85 L 3360,360 L 0,360 Z" fill="#040e1c" opacity="0.7"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Top Navigation (Glass) -->
+  <nav class="top-nav">
+    <a href="landing.html" class="nav-brand">
+      <div class="brand-icon">
+        <i data-lucide="anchor" style="width: 22px; height: 22px;"></i>
+      </div>
+      <div>
+        <div class="brand-title">Blue Yard Logistics</div>
+      </div>
+      <span class="brand-tag">v2.4 MARITIME-CORE</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="#stats" class="nav-link">Telemetry</a>
+      <a href="#capabilities" class="nav-link">Capabilities</a>
+      <a href="#capabilities" class="nav-link">ISPS Security</a>
+      <a href="login.html" onclick="localStorage.removeItem('blueyard_current_officer'); localStorage.removeItem('blueyard_active_officer');" class="btn-login-gate">
+        <i data-lucide="shield-check" style="width: 17px; height: 17px;"></i>
+        Control Tower
+      </a>
+    </div>
+  </nav>
+
+  <!-- Main Presentation Container -->
+  <main class="main-wrapper">
+    <!-- Hero Header -->
+    <header class="hero-section">
+      <div class="badge-status">
+        <span class="badge-dot"></span>
+        ISPS CODE LEVEL 1 COMPLIANT &bull; AUTONOMOUS 4K TERMINAL HUB
+      </div>
+      <h1 class="hero-title">Next-Gen Maritime Yard &amp;<br><span>Cargo Flow Optimization</span></h1>
+      <p class="hero-sub">
+        High-throughput terminal operating orchestration combining real-time DSA heuristics, Python ML customs anomaly classification, and IEEE 802.1Q VLAN multi-segmented industrial networks.
+      </p>
+
+      <div class="hero-cta-group">
+        <a href="login.html" onclick="localStorage.removeItem('blueyard_current_officer'); localStorage.removeItem('blueyard_active_officer');" class="btn-login-gate" style="padding: 13px 28px; font-size: 1rem;">
+          <i data-lucide="lock" style="width: 18px; height: 18px;"></i>
+          Access ISPS Control Tower
         </a>
-    </nav>
-
-    <!-- ============== HERO CONTENT LAYER ============== -->
-    <section class="hero">
-        <div class="hero-badge">
-            <span class="hero-badge-dot"></span>
-            LIVE OPERATIONS · PORT OF KARACHI
-        </div>
-
-        <h1 class="hero-headline">
-            Intelligent Cargo Flow.<br>
-            <span class="hero-headline-accent">From Port to Destination.</span>
-        </h1>
-
-        <p class="hero-subline">
-            A unified maritime logistics platform combining data intelligence, 
-            optimization algorithms and operational visibility to improve cargo movement 
-            from vessel arrival to final delivery.
-        </p>
-
-        <div class="hero-actions">
-            <a href="index.html" class="btn-hero btn-hero-primary">
-                Enter Control Tower
-                <i data-lucide="arrow-right"></i>
-            </a>
-            <a href="#platform" class="btn-hero btn-hero-ghost">
-                Explore Operations
-            </a>
-        </div>
-
-        <!-- Live Operations Floating Card -->
-        <div class="live-ops-card">
-            <div class="live-ops-header">
-                <span class="live-ops-title">LIVE PORT TELEMETRY</span>
-                <span class="live-dot"></span>
-            </div>
-            <div class="live-ops-grid">
-                <div class="live-ops-item">
-                    <span class="live-ops-label">Vessel Status</span>
-                    <span class="live-ops-value">MV Ocean Star · Docked</span>
-                </div>
-                <div class="live-ops-item">
-                    <span class="live-ops-label">Active Containers</span>
-                    <span class="live-ops-value value-accent">06 Units</span>
-                </div>
-                <div class="live-ops-item">
-                    <span class="live-ops-label">Yard Utilization</span>
-                    <div class="live-ops-bar">
-                        <div class="live-ops-bar-fill" style="width: 72%;"></div>
-                    </div>
-                    <span class="live-ops-value" style="font-size:11px;">72% of 12 slots</span>
-                </div>
-                <div class="live-ops-item">
-                    <span class="live-ops-label">Optimization Engine</span>
-                    <span class="live-ops-value value-green">Active · Dijkstra</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ============== CAPABILITIES SECTION ============== -->
-    <section class="capabilities" id="platform">
-        <div class="capabilities-inner">
-            <div class="section-eyebrow">PLATFORM CAPABILITIES</div>
-            <h2 class="section-title">End-to-end operational intelligence for modern ports</h2>
-            <p class="section-subtitle">
-                From vessel manifest to warehouse delivery, every container is tracked, 
-                optimized and intelligently routed through our unified decision engine.
-            </p>
-
-            <div class="capabilities-grid">
-                <div class="capability-card">
-                    <div class="capability-icon"><i data-lucide="ship"></i></div>
-                    <h3>Vessel Manifest</h3>
-                    <p>Automated cargo intake with weight validation and priority tagging at berth arrival.</p>
-                </div>
-                <div class="capability-card">
-                    <div class="capability-icon"><i data-lucide="brain-circuit"></i></div>
-                    <h3>Cargo Intelligence</h3>
-                    <p>ML-powered risk assessment, dwell-time forecasting and priority scoring per container.</p>
-                </div>
-                <div class="capability-card">
-                    <div class="capability-icon"><i data-lucide="grid-3x3"></i></div>
-                    <h3>Yard Optimization</h3>
-                    <p>Deterministic 2D grid slot allocation with proximity scoring for fast-track cargo.</p>
-                </div>
-                <div class="capability-card">
-                    <div class="capability-icon"><i data-lucide="warehouse"></i></div>
-                    <h3>Warehouse Matching</h3>
-                    <p>Specialization-aware facility assignment based on cargo type and destination.</p>
-                </div>
-                <div class="capability-card">
-                    <div class="capability-icon"><i data-lucide="truck"></i></div>
-                    <h3>Fleet Assignment</h3>
-                    <p>Weight-constrained vehicle allocation with cold-chain and specialized hauler matching.</p>
-                </div>
-                <div class="capability-card">
-                    <div class="capability-icon"><i data-lucide="route"></i></div>
-                    <h3>Route Optimization</h3>
-                    <p>Dijkstra-based shortest-path routing across the full inland transport network.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ============== FINAL CTA ============== -->
-    <section class="final-cta">
-        <h2>Ready to see the complete workflow in action?</h2>
-        <p>Open the live operational control tower to track vessels, process containers and visualize routes.</p>
-        <a href="index.html" class="btn-hero btn-hero-primary">
-            Launch Control Tower
-            <i data-lucide="arrow-right"></i>
+        <a href="#capabilities" class="btn-secondary-glass">
+          <i data-lucide="cpu" style="width: 18px; height: 18px;"></i>
+          System Architecture
         </a>
+      </div>
+    </header>
+
+    <!-- Glass Telemetry Stats -->
+    <section id="stats" class="stats-bar">
+      <div class="stat-card-glass">
+        <div class="stat-label">Active Berths &amp; Quays</div>
+        <div class="stat-value">6 Berths</div>
+        <div class="stat-caption"><i data-lucide="trending-up" style="width: 14px; height: 14px;"></i> 100% Operational Readiness</div>
+      </div>
+      <div class="stat-card-glass">
+        <div class="stat-label">Real-Time Dwell Optimization</div>
+        <div class="stat-value">3.4 Days</div>
+        <div class="stat-caption"><i data-lucide="check-circle" style="width: 14px; height: 14px;"></i> Reduced from 6.8 Days</div>
+      </div>
+      <div class="stat-card-glass">
+        <div class="stat-label">Dispatch Heuristic Latency</div>
+        <div class="stat-value">&lt; 14 ms</div>
+        <div class="stat-caption"><i data-lucide="zap" style="width: 14px; height: 14px;"></i> DSA Dijkstra &amp; Min-Heap</div>
+      </div>
+      <div class="stat-card-glass">
+        <div class="stat-label">Cryptographic Verification</div>
+        <div class="stat-value">SHA-256</div>
+        <div class="stat-caption"><i data-lucide="shield" style="width: 14px; height: 14px;"></i> Zero-Tamper Audit Trail</div>
+      </div>
     </section>
 
-    <footer class="landing-footer">
-        <span>© 2026 Blue Yard Logistics · Intelligent Maritime Operations</span>
-        <span>Version 1.0 · Production</span>
-    </footer>
+    <!-- Core Capabilities (Glass Grid) -->
+    <section id="capabilities">
+      <div class="section-heading">
+        <h2 class="section-title">Industrial Academic Architecture</h2>
+        <p class="section-sub">Integrated across Software Engineering, Data Structures, Machine Learning, and Computer Networks.</p>
+      </div>
 
-    <script>
-        // Nav scroll effect
-        window.addEventListener('scroll', () => {
-            const nav = document.getElementById('landing-nav');
-            if (window.scrollY > 60) {
-                nav.classList.add('scrolled');
-            } else {
-                nav.classList.remove('scrolled');
-            }
-        });
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon-wrap">
+            <i data-lucide="layers" style="width: 24px; height: 24px;"></i>
+          </div>
+          <h3 class="feature-title">Data Structures &amp; Algorithms</h3>
+          <p class="feature-desc">
+            Custom-built Min-Heap priority dispatching, B-Tree indexed manifest storage, and graph-theoretical routing algorithms ensuring optimal yard slotting and crane traversal.
+          </p>
+        </div>
 
-        lucide.createIcons();
-    </script>
+        <div class="feature-card">
+          <div class="feature-icon-wrap">
+            <i data-lucide="brain-circuit" style="width: 24px; height: 24px;"></i>
+          </div>
+          <h3 class="feature-title">Customs ML Risk Classification</h3>
+          <p class="feature-desc">
+            Autonomous inspection engine built on FastAPI &amp; Scikit-Learn evaluating dwell drift, discrepancy scores, and hazardous cargo indicators before gate release.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon-wrap">
+            <i data-lucide="network" style="width: 24px; height: 24px;"></i>
+          </div>
+          <h3 class="feature-title">IEEE 802.1Q Cisco Topology</h3>
+          <p class="feature-desc">
+            6-VLAN Router-on-a-Stick network topology separating Terminal, Yard, Fleet Command, and Audit subnets with strictly enforced ACLs and 100% inter-VLAN verification.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Glass Footer -->
+  <footer class="landing-footer">
+    <div class="footer-left">
+      <i data-lucide="shield" style="width: 18px; height: 18px; color: #14B8A6;"></i>
+      <span>Blue Yard Logistics &copy; 2025 &bull; University BS Data Science Project</span>
+    </div>
+    <div>
+      Super Admin Commissioned: <span style="color: #5EEAD4; font-family: 'JetBrains Mono', monospace;">Capt. Mashood Arshad (ISPS-PK-001)</span>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       PERSISTENT 4K 3D MARITIME ENGINE (5s INTRO -> LIVE LANDING PAGE BG)
+       ============================================================ -->
+  <script>
+    lucide.createIcons();
+
+    let introMode = true;
+    const introDuration = 5000; // 5.0 seconds
+    const startTime = Date.now();
+
+    function dismissIntro() {
+      if (!introMode) return;
+      introMode = false;
+      const overlay = document.getElementById('intro-3d-overlay');
+      if (overlay) {
+        overlay.classList.add('intro-hidden');
+        setTimeout(() => { overlay.remove(); }, 950);
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') dismissIntro();
+    });
+
+    const progressFill = document.getElementById('intro-progress-fill');
+    const timerText = document.getElementById('intro-timer');
+    const statusText = document.getElementById('intro-status');
+
+    const telemetrySteps = [
+      { at: 0.05, text: "APPROACHING DEEP-WATER BERTH 01..." },
+      { at: 0.30, text: "SCANNING 14,200 TEU MANIFEST VIA B-TREE INDEX..." },
+      { at: 0.58, text: "RUNNING CUSTOMS ML ANOMALY CLASSIFICATION..." },
+      { at: 0.82, text: "VERIFYING SHA-256 CRYPTOGRAPHIC AUDIT CHAIN..." },
+      { at: 0.95, text: "TRANSITIONING TO LIVE PORT COMMAND..." }
+    ];
+
+    const timerInterval = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      const progress = Math.min(elapsed / introDuration, 1);
+      const remaining = Math.max((introDuration - elapsed) / 1000, 0).toFixed(1);
+
+      if (progressFill) progressFill.style.width = (progress * 100) + '%';
+      if (timerText) timerText.innerText = remaining + 's';
+
+      for (let step of telemetrySteps) {
+        if (progress >= step.at && statusText) {
+          statusText.innerText = step.text;
+        }
+      }
+
+      if (elapsed >= introDuration) {
+        clearInterval(timerInterval);
+        dismissIntro();
+      }
+    }, 40);
+
+    /* ============================================================
+       4K REALISTIC MEGA CONTAINER SHIP, 3D PORT CRANES & OCEAN
+       (Continues Running Live in the Landing Page Background!)
+       ============================================================ */
+    (function init4KMaritimeWorld() {
+      const container = document.getElementById('canvas-3d-container');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x040d1a, 0.0075);
+
+      const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.5, 1000);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2.2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.25;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      // Mouse Parallax Tracking for Landing Page Interactive 3D Feel
+      let mouseX = 0, mouseY = 0;
+      window.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+
+      // Procedural 4K Corrugated Steel & Cabin Window Textures
+      function createCorrugatedBumpTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 256;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#808080';
+        ctx.fillRect(0, 0, 512, 256);
+        for (let x = 0; x < 512; x += 12) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(x, 12, 5, 232);
+          ctx.fillStyle = '#202020';
+          ctx.fillRect(x + 5, 12, 5, 232);
+        }
+        ctx.strokeStyle = '#d0d0d0';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(4, 4, 504, 248);
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+      }
+
+      function createCabinWindowTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#0f243c';
+        ctx.fillRect(0, 0, 512, 512);
+        for (let row = 40; row < 460; row += 55) {
+          for (let col = 30; col < 480; col += 36) {
+            const lit = Math.random() > 0.22;
+            ctx.fillStyle = lit ? (Math.random() > 0.3 ? '#fef08a' : '#38bdf8') : '#06111e';
+            ctx.fillRect(col, row, 22, 18);
+          }
+        }
+        return new THREE.CanvasTexture(c);
+      }
+
+      const containerBump = createCorrugatedBumpTexture();
+      const cabinTex = createCabinWindowTexture();
+
+      // Lighting
+      const hemiLight = new THREE.HemisphereLight(0x38bdf8, 0x040d1a, 0.9);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xe0f2fe, 2.2);
+      dirLight.position.set(45, 65, 50);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 2048;
+      dirLight.shadow.mapSize.height = 2048;
+      scene.add(dirLight);
+
+      const rimLight1 = new THREE.PointLight(0x14B8A6, 4.5, 110);
+      rimLight1.position.set(-28, 18, 25);
+      scene.add(rimLight1);
+
+      const rimLight2 = new THREE.PointLight(0x06B6D4, 4, 110);
+      rimLight2.position.set(28, 15, -20);
+      scene.add(rimLight2);
+
+      // Sculpted Naval Hull Geometry
+      const vessel = new THREE.Group();
+
+      function createNavalHullGeometry(length, beam, depth) {
+        const geo = new THREE.BoxGeometry(beam, depth, length, 24, 12, 48);
+        const pos = geo.attributes.position;
+        const halfL = length / 2;
+
+        for (let i = 0; i < pos.count; i++) {
+          let x = pos.getX(i);
+          let y = pos.getY(i);
+          let z = pos.getZ(i);
+          const nz = z / halfL;
+          const ny = (y + depth / 2) / depth;
+
+          if (nz > 0.25) {
+            const bowFactor = (nz - 0.25) / 0.75;
+            const curve = Math.pow(1 - bowFactor, 1.45);
+            const flare = 1 + (ny * 0.28 * bowFactor);
+            x *= curve * flare;
+            if (ny > 0.7) y += Math.pow(bowFactor, 1.6) * 1.4;
+          }
+          if (nz < -0.55) {
+            const sternFactor = (-0.55 - nz) / 0.45;
+            const pinch = 1 - Math.pow(sternFactor, 1.5) * 0.45;
+            x *= ny < 0.5 ? (1 - sternFactor * 0.65) : pinch;
+          }
+          if (ny < 0.3) x *= 0.88 + (ny / 0.3) * 0.12;
+
+          pos.setXYZ(i, x, y, z);
+        }
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      const upperHull = new THREE.Mesh(
+        createNavalHullGeometry(64, 11.6, 5.2),
+        new THREE.MeshStandardMaterial({
+          color: 0x071a30,
+          roughness: 0.35,
+          metalness: 0.65,
+          bumpMap: containerBump,
+          bumpScale: 0.02
+        })
+      );
+      upperHull.position.y = 2.6;
+      upperHull.castShadow = true;
+      upperHull.receiveShadow = true;
+      vessel.add(upperHull);
+
+      const lowerHullMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.45, metalness: 0.4 });
+      const lowerHull = new THREE.Mesh(createNavalHullGeometry(63.5, 11.4, 2.2), lowerHullMat);
+      lowerHull.position.y = 0.2;
+      vessel.add(lowerHull);
+
+      const bulbGeo = new THREE.SphereGeometry(1.45, 20, 20);
+      bulbGeo.scale(0.85, 0.9, 2.6);
+      const bulb = new THREE.Mesh(bulbGeo, lowerHullMat);
+      bulb.position.set(0, 0.3, 31.8);
+      vessel.add(bulb);
+
+      const waterline = new THREE.Mesh(
+        createNavalHullGeometry(64.1, 11.68, 0.35),
+        new THREE.MeshBasicMaterial({ color: 0x14B8A6 })
+      );
+      waterline.position.y = 1.05;
+      vessel.add(waterline);
+
+      // Corrugated Shipping Containers (85+ TEUs)
+      const isoColors = [0x0d9488, 0x0284c7, 0xd97706, 0x059669, 0xb91c1c, 0x1e3a8a, 0x06b6d4, 0x475569];
+      const contGeo = new THREE.BoxGeometry(2.35, 1.55, 6.2);
+      const contMaterials = isoColors.map(col => new THREE.MeshStandardMaterial({
+        color: col,
+        roughness: 0.38,
+        metalness: 0.55,
+        bumpMap: containerBump,
+        bumpScale: 0.08
+      }));
+
+      [-23, -16, -9, -2, 6, 13, 20].forEach((zPos, bayIdx) => {
+        if (bayIdx === 1) return;
+        const maxCols = (bayIdx === 6) ? 2 : 4;
+        const maxTiers = (bayIdx === 6) ? 2 : (bayIdx === 0 ? 3 : 4);
+        for (let col = 0; col < maxCols; col++) {
+          const xOffset = (col - (maxCols - 1) / 2) * 2.48;
+          for (let tier = 0; tier < maxTiers; tier++) {
+            const mat = contMaterials[(bayIdx * 7 + col * 3 + tier) % contMaterials.length];
+            const cMesh = new THREE.Mesh(contGeo, mat);
+            cMesh.position.set(xOffset, 6.1 + tier * 1.6, zPos);
+            cMesh.castShadow = true;
+            vessel.add(cMesh);
+          }
+        }
+      });
+
+      // Multi-Deck Superstructure & Rotating Radar
+      const superGroup = new THREE.Group();
+      superGroup.position.set(0, 5.2, -16);
+
+      const tower = new THREE.Mesh(
+        new THREE.BoxGeometry(8.8, 8.5, 5.2),
+        new THREE.MeshStandardMaterial({
+          color: 0xe2e8f0,
+          roughness: 0.3,
+          metalness: 0.3,
+          map: cabinTex,
+          emissive: 0x38bdf8,
+          emissiveMap: cabinTex,
+          emissiveIntensity: 0.7
+        })
+      );
+      tower.position.y = 4.25;
+      superGroup.add(tower);
+
+      const bridgeWing = new THREE.Mesh(
+        new THREE.BoxGeometry(13.6, 1.5, 3.6),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25, metalness: 0.5 })
+      );
+      bridgeWing.position.set(0, 9.0, 0.8);
+      superGroup.add(bridgeWing);
+
+      const bridgeGlass = new THREE.Mesh(
+        new THREE.BoxGeometry(13.7, 0.75, 3.7),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+      );
+      bridgeGlass.position.set(0, 9.15, 0.8);
+      superGroup.add(bridgeGlass);
+
+      const radarScanner = new THREE.Mesh(
+        new THREE.BoxGeometry(3.5, 0.24, 0.35),
+        new THREE.MeshBasicMaterial({ color: 0x14B8A6 })
+      );
+      radarScanner.position.set(0, 14.1, 0.8);
+      superGroup.add(radarScanner);
+
+      vessel.add(superGroup);
+      scene.add(vessel);
+
+      // 3D Port Gantry Cranes on Distant Berth
+      const portGroup = new THREE.Group();
+      portGroup.position.set(-28, 1, -10);
+      const craneMat = new THREE.MeshStandardMaterial({ color: 0x0d9488, metalness: 0.7, roughness: 0.3 });
+      for (let c = 0; c < 3; c++) {
+        const crane = new THREE.Group();
+        crane.position.z = (c - 1) * 24;
+        const leg1 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 22, 0.8), craneMat);
+        leg1.position.set(0, 11, -3);
+        const leg2 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 22, 0.8), craneMat);
+        leg2.position.set(0, 11, 3);
+        const boom = new THREE.Mesh(new THREE.BoxGeometry(28, 1.2, 2.2), craneMat);
+        boom.position.set(8, 21, 0);
+        const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 8), new THREE.MeshBasicMaterial({ color: 0xF59E0B }));
+        beacon.position.set(21, 22, 0);
+        crane.add(leg1, leg2, boom, beacon);
+        portGroup.add(crane);
+      }
+      scene.add(portGroup);
+
+      // Reflective Dynamic Ocean
+      const oceanGeo = new THREE.PlaneGeometry(360, 360, 110, 110);
+      oceanGeo.rotateX(-Math.PI / 2);
+      const oceanMat = new THREE.MeshStandardMaterial({
+        color: 0x041e3a,
+        emissive: 0x020c1b,
+        roughness: 0.16,
+        metalness: 0.88
+      });
+      const ocean = new THREE.Mesh(oceanGeo, oceanMat);
+      ocean.position.y = 0.8;
+      ocean.receiveShadow = true;
+      scene.add(ocean);
+
+      // Bow Foam Wake Particles
+      const wakeCount = 320;
+      const wakeGeo = new THREE.BufferGeometry();
+      const wakePositions = new Float32Array(wakeCount * 3);
+      const wakeVelocities = [];
+      for (let i = 0; i < wakeCount; i++) {
+        const side = i % 2 === 0 ? 1 : -1;
+        const progressZ = Math.random();
+        wakePositions[i * 3] = side * (1.2 + progressZ * 9.5 + (Math.random() - 0.5) * 1.5);
+        wakePositions[i * 3 + 1] = 1.0 + Math.random() * 0.5;
+        wakePositions[i * 3 + 2] = 31 - progressZ * 68;
+        wakeVelocities.push({ side, speed: 0.45 + Math.random() * 0.25 });
+      }
+      wakeGeo.setAttribute('position', new THREE.BufferAttribute(wakePositions, 3));
+      const wakeParticles = new THREE.Points(
+        wakeGeo,
+        new THREE.PointsMaterial({ color: 0xccfbf1, size: 0.65, transparent: true, opacity: 0.75 })
+      );
+      scene.add(wakeParticles);
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // 60FPS Render Loop (Runs during 5s Intro AND forever on Landing Page!)
+      const clock = new THREE.Clock();
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+
+        radarScanner.rotation.y = t * 4.5;
+
+        // Vessel Pitch & Roll
+        vessel.position.y = Math.sin(t * 1.8) * 0.22;
+        vessel.rotation.z = Math.sin(t * 1.2) * 0.018;
+        vessel.rotation.x = Math.cos(t * 1.5) * 0.012;
+
+        if (introMode) {
+          // Close-up Dramatic Helicopter Flyby during first 5 seconds
+          const camAngle = 0.55 + t * 0.14;
+          const camRadius = 46 - t * 1.5;
+          camera.position.x = Math.sin(camAngle) * camRadius;
+          camera.position.z = Math.cos(camAngle) * camRadius + 6;
+          camera.position.y = 11.5 + Math.sin(t * 0.5) * 2.0;
+          camera.lookAt(0, 6.2, 2);
+        } else {
+          // Continuous Cinematic Panoramic Orbit + Mouse 3D Parallax on Landing Page!
+          const orbitAngle = t * 0.08;
+          const targetX = Math.sin(orbitAngle) * 44 + (mouseX * 8);
+          const targetZ = Math.cos(orbitAngle) * 44 + 8 + (mouseY * 6);
+          const targetY = 14.5 + Math.sin(t * 0.4) * 2.5 - (mouseY * 3);
+
+          camera.position.x += (targetX - camera.position.x) * 0.04;
+          camera.position.z += (targetZ - camera.position.z) * 0.04;
+          camera.position.y += (targetY - camera.position.y) * 0.04;
+          camera.lookAt(0, 5.5, 0);
+        }
+
+        // Dynamic Ocean Swell
+        const oPos = oceanGeo.attributes.position;
+        for (let i = 0; i < oPos.count; i++) {
+          const x = oPos.getX(i);
+          const z = oPos.getZ(i);
+          const w1 = Math.sin(x * 0.12 + t * 2.2) * 0.45;
+          const w2 = Math.cos(z * 0.09 - t * 2.8) * 0.55;
+          const w3 = Math.sin((x + z) * 0.22 + t * 3.5) * 0.18;
+          oPos.setY(i, w1 + w2 + w3);
+        }
+        oPos.needsUpdate = true;
+        oceanGeo.computeVertexNormals();
+
+        // Bow Wake Foam Streaming
+        const wPos = wakeGeo.attributes.position;
+        for (let i = 0; i < wakeCount; i++) {
+          let x = wPos.getX(i);
+          let z = wPos.getZ(i);
+          const v = wakeVelocities[i];
+          z -= v.speed;
+          x += v.side * 0.08;
+          if (z < -36) {
+            z = 31.5;
+            x = v.side * (0.8 + Math.random() * 0.8);
+          }
+          wPos.setXYZ(i, x, 1.05 + Math.sin(t * 5 + i) * 0.15, z);
+        }
+        wPos.needsUpdate = true;
+
+        renderer.render(scene, camera);
+      }
+
+      animate();
+    })();
+  </script>
 </body>
 </html>

@@ -3,406 +3,886 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Blue Yard Logistics — Control Tower Authentication</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>ISPS Control Tower Authentication — Blue Yard Logistics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Inter', sans-serif; background: #FAFAFA; color: #111111; min-height: 100vh; display: grid; grid-template-columns: 420px 1fr; }
-        
-        /* LEFT SIDEBAR */
-        .auth-sidebar { background: #0A0A0A; color: #FFFFFF; padding: 40px 36px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; border-right: 1px solid #222222; }
-        .radar-bg { position: absolute; bottom: -120px; left: -120px; width: 480px; height: 480px; opacity: 0.14; pointer-events: none; animation: spinRadar 25s linear infinite; }
-        @keyframes spinRadar { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        .brand-header { display: flex; align-items: center; gap: 12px; z-index: 2; }
-        .brand-logo { width: 38px; height: 38px; background: #FFFFFF; color: #000000; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; border-radius: 6px; }
-        .brand-title h1 { font-family: 'Space Grotesk', sans-serif; font-size: 18px; letter-spacing: 0.5px; }
-        .brand-title p { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #888888; }
-        .security-brief { z-index: 2; margin: 30px 0; }
-        .security-badge { display: inline-flex; align-items: center; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; background: #1A1A1A; border: 1px solid #333333; padding: 5px 10px; border-radius: 4px; color: #CCCCCC; margin-bottom: 16px; }
-        .security-brief h2 { font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.25; margin-bottom: 14px; }
-        .security-brief p { font-size: 13px; color: #999999; line-height: 1.6; margin-bottom: 20px; }
-        .protocol-list { list-style: none; border-top: 1px solid #222222; padding-top: 16px; display: flex; flex-direction: column; gap: 10px; }
-        .protocol-list li { display: flex; align-items: center; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #BBBBBB; }
-        .protocol-list svg { width: 14px; height: 14px; color: #FFFFFF; }
-        .sidebar-footer { z-index: 2; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #666666; display: flex; justify-content: space-between; border-top: 1px solid #1F1F1F; padding-top: 16px; }
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
-        /* RIGHT CONTENT */
-        .auth-main { display: flex; align-items: center; justify-content: center; padding: 30px; overflow-y: auto; }
-        .auth-card { width: 100%; max-width: 660px; background: #FFFFFF; border: 1px solid #E2E2E2; border-radius: 8px; padding: 32px 36px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
-        .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #F2F2F2; padding: 4px; border-radius: 6px; margin-bottom: 20px; }
-        .auth-tab { padding: 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; text-align: center; border: none; background: transparent; color: #666666; cursor: pointer; border-radius: 4px; }
-        .auth-tab.active { background: #111111; color: #FFFFFF; }
-        .form-header { margin-bottom: 18px; }
-        .form-header h3 { font-family: 'Space Grotesk', sans-serif; font-size: 19px; color: #111111; margin-bottom: 4px; }
-        .form-header p { font-size: 12px; color: #666666; }
-        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-        .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
-        .form-group label { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: #333333; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
-        .form-group label svg { width: 13px; height: 13px; }
-        .form-input, .form-select { height: 38px; padding: 0 12px; font-family: 'Inter', sans-serif; font-size: 13px; color: #111111; background: #FAFAFA; border: 1px solid #D4D4D4; border-radius: 4px; outline: none; }
-        .form-input:focus, .form-select:focus { border-color: #111111; background: #FFFFFF; }
-        .btn-submit { width: 100%; height: 44px; background: #111111; color: #FFFFFF; border: none; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.5px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; }
-        .btn-submit:hover { background: #2A2A2A; }
-        .demo-box { margin-top: 18px; padding: 12px 14px; background: #F7F7F7; border: 1px dashed #CCCCCC; border-radius: 4px; display: flex; align-items: center; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #444444; }
-        .btn-demo { background: #FFFFFF; border: 1px solid #111111; color: #111111; padding: 6px 12px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; cursor: pointer; }
-        .btn-demo:hover { background: #111111; color: #FFFFFF; }
-        .alert-msg { padding: 12px 14px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 11px; margin-bottom: 16px; display: none; }
-        .alert-msg.error { display: block; background: #111111; color: #FFFFFF; border-left: 4px solid #777777; }
-        .alert-msg.success { display: block; background: #F0F0F0; color: #111111; border: 1px solid #111111; border-left: 4px solid #111111; }
-        .hidden { display: none !important; }
-        .back-link { display: inline-flex; align-items: center; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #666666; text-decoration: none; margin-bottom: 16px; }
-        .back-link:hover { color: #111111; }
+        body.auth-body {
+            background: linear-gradient(180deg, #071527 0%, #0B1F3A 60%, #09223C 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            font-family: 'Inter', sans-serif;
+            color: #F8FAFC;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* =========================================================
+           FULL-SCREEN LIVE MARITIME ANIMATION LAYER
+           ========================================================= */
+        .port-live-bg {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .port-live-bg svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* 1. Center Radar Sweep */
+        .center-radar-sweep {
+            transform-origin: 960px 460px;
+            animation: radarSpin 6s linear infinite;
+        }
+        @keyframes radarSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Radar Blips */
+        .radar-target {
+            animation: targetPulse 2.2s ease-in-out infinite;
+        }
+        .radar-target.t2 { animation-delay: 0.7s; }
+        .radar-target.t3 { animation-delay: 1.4s; }
+        @keyframes targetPulse {
+            0%, 100% { opacity: 0.3; r: 4; }
+            50% { opacity: 1; r: 7; }
+        }
+
+        /* 2. Sailing Cargo Ships */
+        .ship-main {
+            animation: sailRight 26s linear infinite;
+        }
+        @keyframes sailRight {
+            0% { transform: translateX(-550px); }
+            100% { transform: translateX(2100px); }
+        }
+
+        .ship-secondary {
+            animation: sailLeft 34s linear infinite;
+        }
+        @keyframes sailLeft {
+            0% { transform: translateX(2050px); }
+            100% { transform: translateX(-450px); }
+        }
+
+        /* 3. Moving Gantry Cranes */
+        .crane-trolley-left {
+            animation: trolleyLeftMove 8s ease-in-out infinite;
+        }
+        @keyframes trolleyLeftMove {
+            0%, 100% { transform: translateX(0px); }
+            50% { transform: translateX(85px); }
+        }
+
+        .crane-trolley-right {
+            animation: trolleyRightMove 9s ease-in-out infinite;
+        }
+        @keyframes trolleyRightMove {
+            0%, 100% { transform: translateX(0px); }
+            50% { transform: translateX(-85px); }
+        }
+
+        /* 4. Moving Port Quay Trucks */
+        .quay-truck-1 {
+            animation: truckDriveRight 16s linear infinite;
+        }
+        .quay-truck-2 {
+            animation: truckDriveRight 16s linear infinite;
+            animation-delay: 8s;
+        }
+        @keyframes truckDriveRight {
+            0% { transform: translateX(-200px); }
+            100% { transform: translateX(2100px); }
+        }
+
+        /* 5. Ocean Waves */
+        .wave-1 { animation: waveMove1 8s ease-in-out infinite alternate; }
+        .wave-2 { animation: waveMove2 11s ease-in-out infinite alternate; }
+        .wave-3 { animation: waveMove1 14s ease-in-out infinite alternate-reverse; }
+        @keyframes waveMove1 {
+            from { transform: translateX(-45px); }
+            to { transform: translateX(45px); }
+        }
+        @keyframes waveMove2 {
+            from { transform: translateX(50px); }
+            to { transform: translateX(-50px); }
+        }
+
+        /* Top Navigation Button */
+        .back-portal-btn {
+            position: fixed;
+            top: 22px;
+            left: 26px;
+            z-index: 30;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: rgba(11, 31, 58, 0.45);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(20, 184, 166, 0.45);
+            border-radius: 10px;
+            color: #FFFFFF;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+        .back-portal-btn:hover {
+            background: #14B8A6;
+            color: #071527;
+            border-color: #14B8A6;
+            box-shadow: 0 0 20px rgba(20, 184, 166, 0.5);
+        }
+        .back-portal-btn svg { width: 15px; height: 15px; }
+
+        /* =========================================================
+           ULTRA-TRANSPARENT MODERN AUTHENTICATION CARD
+           ========================================================= */
+        .auth-container {
+            position: relative;
+            z-index: 20;
+            width: 100%;
+            max-width: 530px;
+            /* Transparent background so live radar & ships show right through */
+            background: rgba(11, 31, 58, 0.36);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border: 1px solid rgba(20, 184, 166, 0.38);
+            border-top: 3px solid #14B8A6;
+            border-radius: 18px;
+            box-shadow: 0 25px 65px rgba(0, 0, 0, 0.6), 0 0 45px rgba(20, 184, 166, 0.15);
+            overflow: hidden;
+            animation: cardFloatIn 0.5s ease-out;
+        }
+
+        @keyframes cardFloatIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .auth-header {
+            padding: 22px 28px 18px;
+            text-align: center;
+            background: rgba(7, 21, 39, 0.35);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .header-top-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10.5px;
+            color: #CBD5E1;
+        }
+
+        .isps-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: rgba(20, 184, 166, 0.18);
+            border: 1px solid rgba(20, 184, 166, 0.5);
+            color: #2DD4BF;
+            font-weight: 700;
+        }
+
+        .isps-pill .pulse-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #14B8A6;
+            box-shadow: 0 0 10px #14B8A6;
+        }
+
+        .auth-header .logo-box {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #14B8A6 0%, #0D9488 100%);
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            font-weight: 900;
+            font-size: 15px;
+            margin-bottom: 8px;
+            box-shadow: 0 6px 20px rgba(20, 184, 166, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .auth-header h1 {
+            font-size: 19px;
+            font-weight: 800;
+            color: #FFFFFF;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .auth-header p {
+            font-size: 11px;
+            color: #99F6E4;
+            text-transform: uppercase;
+            letter-spacing: 1.6px;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        /* Tabs */
+        .auth-tabs {
+            display: flex;
+            background: rgba(7, 21, 39, 0.42);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 6px;
+            gap: 8px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 10px 14px;
+            text-align: center;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #CBD5E1;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+
+        .auth-tab svg { width: 15px; height: 15px; }
+
+        .auth-tab:hover {
+            color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .auth-tab.active {
+            background: #14B8A6;
+            color: #071527;
+            box-shadow: 0 4px 15px rgba(20, 184, 166, 0.4);
+        }
+
+        /* Form Body */
+        .auth-content {
+            padding: 24px 28px 26px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-group { margin-bottom: 14px; }
+        .form-group.full { grid-column: span 2; margin-bottom: 4px; }
+
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #E2E8F0;
+            margin-bottom: 6px;
+            letter-spacing: 0.6px;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+        }
+
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrap svg {
+            position: absolute;
+            left: 12px;
+            width: 16px;
+            height: 16px;
+            color: #2DD4BF;
+            pointer-events: none;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            height: 42px;
+            padding: 8px 12px 8px 38px;
+            background: rgba(7, 21, 39, 0.48);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            border-radius: 9px;
+            font-size: 13px;
+            font-family: inherit;
+            color: #FFFFFF;
+            font-weight: 500;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .form-group select { padding-left: 12px; }
+        .form-group select option { background: #0B1F3A; color: #FFFFFF; }
+        .form-group input::placeholder { color: #94A3B8; }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #14B8A6;
+            background: rgba(7, 21, 39, 0.72);
+            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.25);
+        }
+
+        /* Submit Button */
+        .btn-auth {
+            width: 100%;
+            height: 46px;
+            background: linear-gradient(135deg, #14B8A6 0%, #0D9488 100%);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.25s ease;
+            margin-top: 8px;
+            box-shadow: 0 8px 24px rgba(20, 184, 166, 0.4);
+        }
+
+        .btn-auth:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(20, 184, 166, 0.6);
+            background: linear-gradient(135deg, #2DD4BF 0%, #14B8A6 100%);
+        }
+
+        .btn-auth svg { width: 18px; height: 18px; }
+
+        /* Alert Box */
+        .alert-box {
+            padding: 12px 14px;
+            border-radius: 9px;
+            font-size: 12px;
+            line-height: 1.5;
+            margin-bottom: 16px;
+            display: none;
+            backdrop-filter: blur(8px);
+        }
+        .alert-error {
+            background: rgba(239, 68, 68, 0.25);
+            border: 1px solid #EF4444;
+            color: #FECACA;
+        }
+        .alert-success {
+            background: rgba(20, 184, 166, 0.25);
+            border: 1px solid #14B8A6;
+            color: #CCFBF1;
+        }
+        .alert-pending {
+            background: rgba(245, 158, 11, 0.25);
+            border: 1px solid #F59E0B;
+            color: #FEF3C7;
+        }
+
+        /* Footer Info Box */
+        .super-admin-note {
+            background: rgba(7, 21, 39, 0.45);
+            border: 1px dashed rgba(20, 184, 166, 0.4);
+            border-radius: 9px;
+            padding: 11px 14px;
+            font-size: 11.5px;
+            color: #E2E8F0;
+            margin-top: 16px;
+            line-height: 1.5;
+        }
+        .super-admin-note strong { color: #2DD4BF; }
+        .super-admin-note code {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(20, 184, 166, 0.2);
+            color: #FFFFFF;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
     </style>
 </head>
-<body>
+<body class="auth-body">
 
-    <!-- LEFT BRIEFING -->
-    <aside class="auth-sidebar">
-        <svg class="radar-bg" viewBox="0 0 400 400">
-            <circle cx="200" cy="200" r="180" fill="none" stroke="#FFFFFF" stroke-width="1"/>
-            <circle cx="200" cy="200" r="130" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="4 6"/>
-            <circle cx="200" cy="200" r="80" fill="none" stroke="#FFFFFF" stroke-width="1"/>
-            <line x1="200" y1="0" x2="200" y2="400" stroke="#FFFFFF" stroke-width="0.5"/>
-            <line x1="0" y1="200" x2="400" y2="200" stroke="#FFFFFF" stroke-width="0.5"/>
-            <polygon points="200,200 200,20 290,50" fill="rgba(255,255,255,0.18)"/>
+    <!-- Back to Landing Page -->
+    <a href="landing.html" class="back-portal-btn">
+        <i data-lucide="arrow-left"></i> Port Overview
+    </a>
+
+    <!-- =========================================================
+         LIVE ANIMATED MARITIME PORT & RADAR SCENE (100% VISIBLE)
+         ========================================================= -->
+    <div class="port-live-bg">
+        <svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+            <defs>
+                <linearGradient id="radarSweepGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="rgba(20, 184, 166, 0.45)"/>
+                    <stop offset="100%" stop-color="rgba(20, 184, 166, 0)"/>
+                </linearGradient>
+                <radialGradient id="centerGlow" cx="50%" cy="42%" r="45%">
+                    <stop offset="0%" stop-color="rgba(20, 184, 166, 0.16)"/>
+                    <stop offset="100%" stop-color="transparent"/>
+                </radialGradient>
+                <pattern id=" tacticalGrid" width="70" height="70" patternUnits="userSpaceOnUse">
+                    <path d="M 70 0 L 0 0 0 70" fill="none" stroke="rgba(20, 184, 166, 0.05)" stroke-width="1"/>
+                </pattern>
+            </defs>
+
+            <!-- Background Grid & Glow -->
+            <rect width="1920" height="1080" fill="url(#tacticalGrid)"/>
+            <circle cx="960" cy="460" r="600" fill="url(#centerGlow)"/>
+
+            <!-- 1. GIANT CENTER RADAR BEHIND LOGIN CARD -->
+            <g>
+                <circle cx="960" cy="460" r="160" fill="none" stroke="rgba(20, 184, 166, 0.22)" stroke-width="1.2"/>
+                <circle cx="960" cy="460" r="280" fill="none" stroke="rgba(20, 184, 166, 0.18)" stroke-width="1.2" stroke-dasharray="8 6"/>
+                <circle cx="960" cy="460" r="400" fill="none" stroke="rgba(20, 184, 166, 0.14)" stroke-width="1.2"/>
+                <circle cx="960" cy="460" r="540" fill="none" stroke="rgba(20, 184, 166, 0.09)" stroke-width="1"/>
+                <line x1="360" y1="460" x2="1560" y2="460" stroke="rgba(20, 184, 166, 0.12)" stroke-width="1"/>
+                <line x1="960" y1="-80" x2="960" y2="1000" stroke="rgba(20, 184, 166, 0.12)" stroke-width="1"/>
+
+                <!-- Rotating Radar Sweep -->
+                <g class="center-radar-sweep">
+                    <polygon points="960,460 960,-80 1260,10" fill="url(#radarSweepGrad)"/>
+                </g>
+
+                <!-- Glowing Radar Blips -->
+                <circle cx="640" cy="290" r="5" fill="#14B8A6" class="radar-target"/>
+                <circle cx="1290" cy="340" r="6" fill="#F59E0B" class="radar-target t2"/>
+                <circle cx="690" cy="610" r="5" fill="#10B981" class="radar-target t3"/>
+                <circle cx="1230" cy="580" r="5" fill="#14B8A6" class="radar-target"/>
+            </g>
+
+            <!-- 2. LEFT & RIGHT PORT GANTRY CRANES -->
+            <!-- Left Crane -->
+            <g opacity="0.55" stroke="#14B8A6" stroke-width="2.5" fill="none">
+                <line x1="110" y1="740" x2="140" y2="360"/>
+                <line x1="210" y1="740" x2="180" y2="360"/>
+                <line x1="70" y1="390" x2="460" y2="390" stroke-width="4"/>
+                <line x1="160" y1="300" x2="420" y2="390" stroke-width="1.8"/>
+                <line x1="160" y1="300" x2="70" y2="390" stroke-width="1.8"/>
+                <g class="crane-trolley-left">
+                    <rect x="240" y="384" width="30" height="12" fill="#F59E0B" stroke="none"/>
+                    <line x1="255" y1="396" x2="255" y2="520" stroke="#E2E8F0" stroke-width="2"/>
+                    <rect x="225" y="520" width="60" height="28" fill="#14B8A6" stroke="#071527" stroke-width="1.5"/>
+                </g>
+            </g>
+
+            <!-- Right Crane -->
+            <g opacity="0.55" stroke="#14B8A6" stroke-width="2.5" fill="none">
+                <line x1="1710" y1="740" x2="1740" y2="360"/>
+                <line x1="1810" y1="740" x2="1780" y2="360"/>
+                <line x1="1460" y1="390" x2="1850" y2="390" stroke-width="4"/>
+                <line x1="1760" y1="300" x2="1500" y2="390" stroke-width="1.8"/>
+                <line x1="1760" y1="300" x2="1850" y2="390" stroke-width="1.8"/>
+                <g class="crane-trolley-right">
+                    <rect x="1630" y="384" width="30" height="12" fill="#F59E0B" stroke="none"/>
+                    <line x1="1645" y1="396" x2="1645" y2="510" stroke="#E2E8F0" stroke-width="2"/>
+                    <rect x="1615" y="510" width="60" height="28" fill="#F59E0B" stroke="#071527" stroke-width="1.5"/>
+                </g>
+            </g>
+
+            <!-- 3. PORT QUAY BRIDGE & MOVING TRUCKS -->
+            <line x1="0" y1="742" x2="1920" y2="742" stroke="rgba(20, 184, 166, 0.35)" stroke-width="3"/>
+            <g class="quay-truck-1" opacity="0.75">
+                <rect x="0" y="716" width="55" height="22" fill="#14B8A6" rx="2"/>
+                <rect x="57" y="722" width="20" height="16" fill="#F59E0B" rx="2"/>
+                <circle cx="14" cy="740" r="4" fill="#CBD5E1"/>
+                <circle cx="44" cy="740" r="4" fill="#CBD5E1"/>
+                <circle cx="68" cy="740" r="4" fill="#CBD5E1"/>
+            </g>
+            <g class="quay-truck-2" opacity="0.75">
+                <rect x="0" y="716" width="55" height="22" fill="#2563EB" rx="2"/>
+                <rect x="57" y="722" width="20" height="16" fill="#14B8A6" rx="2"/>
+                <circle cx="14" cy="740" r="4" fill="#CBD5E1"/>
+                <circle cx="44" cy="740" r="4" fill="#CBD5E1"/>
+                <circle cx="68" cy="740" r="4" fill="#CBD5E1"/>
+            </g>
+
+            <!-- 4. SECONDARY SHIP (Sailing Right-to-Left on Horizon) -->
+            <g class="ship-secondary" opacity="0.55">
+                <polygon points="40,765 290,765 310,730 20,730" fill="#0B1F3A" stroke="#14B8A6" stroke-width="1.5"/>
+                <rect x="230" y="685" width="40" height="45" fill="#132D52" stroke="#14B8A6" stroke-width="1"/>
+                <rect x="65" y="705" width="45" height="24" fill="#F59E0B"/>
+                <rect x="115" y="705" width="45" height="24" fill="#14B8A6"/>
+                <rect x="165" y="705" width="45" height="24" fill="#2563EB"/>
+            </g>
+
+            <!-- 5. MAIN CONTAINER VESSEL (Sailing Left-to-Right) -->
+            <g class="ship-main" opacity="0.9">
+                <!-- Hull -->
+                <polygon points="60,825 500,825 540,765 30,765" fill="#071527" stroke="#14B8A6" stroke-width="2.5"/>
+                <line x1="48" y1="798" x2="515" y2="798" stroke="#F59E0B" stroke-width="4"/>
+                <!-- Bridge -->
+                <rect x="85" y="675" width="65" height="90" fill="#112A4E" stroke="#14B8A6" stroke-width="2"/>
+                <rect x="75" y="658" width="85" height="18" fill="#14B8A6"/>
+                <rect x="98" y="692" width="12" height="10" fill="#F59E0B"/>
+                <rect x="118" y="692" width="12" height="10" fill="#F59E0B"/>
+                <rect x="98" y="712" width="12" height="10" fill="#99F6E4"/>
+                <rect x="118" y="712" width="12" height="10" fill="#99F6E4"/>
+                <!-- Containers Row 1 -->
+                <rect x="170" y="730" width="65" height="34" fill="#14B8A6" stroke="#071527" stroke-width="2"/>
+                <rect x="238" y="730" width="65" height="34" fill="#F59E0B" stroke="#071527" stroke-width="2"/>
+                <rect x="306" y="730" width="65" height="34" fill="#2563EB" stroke="#071527" stroke-width="2"/>
+                <rect x="374" y="730" width="65" height="34" fill="#10B981" stroke="#071527" stroke-width="2"/>
+                <!-- Containers Row 2 -->
+                <rect x="200" y="694" width="65" height="34" fill="#F59E0B" stroke="#071527" stroke-width="2"/>
+                <rect x="268" y="694" width="65" height="34" fill="#14B8A6" stroke="#071527" stroke-width="2"/>
+                <rect x="336" y="694" width="65" height="34" fill="#E11D48" stroke="#071527" stroke-width="2"/>
+                <!-- Beacon -->
+                <circle cx="117" cy="642" r="5" fill="#F59E0B" class="radar-target"/>
+            </g>
+
+            <!-- 6. ANIMATED MULTI-LAYER OCEAN WAVES -->
+            <g class="wave-1">
+                <path d="M -120 790 Q 240 765 600 790 T 1320 790 T 2040 790 L 2040 1080 L -120 1080 Z" fill="rgba(20, 184, 166, 0.14)"/>
+                <path d="M -120 790 Q 240 765 600 790 T 1320 790 T 2040 790" fill="none" stroke="rgba(20, 184, 166, 0.55)" stroke-width="2"/>
+            </g>
+            <g class="wave-2">
+                <path d="M -120 830 Q 300 805 720 830 T 1560 830 T 2080 830 L 2080 1080 L -120 1080 Z" fill="rgba(11, 31, 58, 0.65)"/>
+                <path d="M -120 830 Q 300 805 720 830 T 1560 830 T 2080 830" fill="none" stroke="rgba(245, 158, 11, 0.35)" stroke-width="1.5"/>
+            </g>
+            <g class="wave-3">
+                <path d="M -120 875 Q 360 855 840 875 T 1800 875 T 2100 875 L 2100 1080 L -120 1080 Z" fill="rgba(7, 21, 39, 0.88)"/>
+                <path d="M -120 875 Q 360 855 840 875 T 1800 875 T 2100 875" fill="none" stroke="rgba(20, 184, 166, 0.3)" stroke-width="1.5"/>
+            </g>
         </svg>
+    </div>
 
-        <div class="brand-header">
-            <div class="brand-logo">BY</div>
-            <div class="brand-title">
-                <h1>BLUE YARD OS</h1>
-                <p>CONTROL TOWER SECURITY GATEWAY</p>
+    <!-- =========================================================
+         TRANSPARENT LOGIN & COMMISSION CARD
+         ========================================================= -->
+    <div class="auth-container">
+        <div class="auth-header">
+            <div class="header-top-meta">
+                <span class="isps-pill"><span class="pulse-dot"></span> ISPS GATEWAY ONLINE</span>
+                <span id="live-port-clock">UTC 00:00:00</span>
+            </div>
+            <div class="logo-box">BYL</div>
+            <h1>ISPS MARITIME CONTROL TOWER</h1>
+            <p>Officer Security Clearance &amp; Access Portal</p>
+        </div>
+
+        <div class="auth-tabs">
+            <div class="auth-tab active" id="tab-login" onclick="switchTab('login')">
+                <i data-lucide="key-round"></i> Officer Login
+            </div>
+            <div class="auth-tab" id="tab-register" onclick="switchTab('register')">
+                <i data-lucide="user-plus"></i> Commission Officer
             </div>
         </div>
 
-        <div class="security-brief">
-            <div class="security-badge">
-                <i data-lucide="shield-check"></i> ISPS CODE LEVEL-1 ENFORCED
-            </div>
-            <h2>Maritime Control Tower Officer Access</h2>
-            <p>Restricted operational console for vessel berth scheduling, ML cargo risk analysis, crane yard optimization, and Dijkstra corridor dispatch.</p>
+        <div class="auth-content">
+            <!-- Dynamic Alert Box -->
+            <div id="auth-alert" class="alert-box"></div>
 
-            <ul class="protocol-list">
-                <li><i data-lucide="key"></i> Mandatory Officer Badge & ISPS Clearance ID</li>
-                <li><i data-lucide="radio"></i> Assigned VHF Maritime Channel Verification</li>
-                <li><i data-lucide="cpu"></i> Full Audit Trail Linked to Officer Session</li>
-                <li><i data-lucide="lock"></i> SHA-256 Session Token Protection</li>
-            </ul>
-        </div>
-
-        <div class="sidebar-footer">
-            <span>PORT: PKGHI / KICT</span>
-            <span>TERMINAL OS v2.4</span>
-        </div>
-    </aside>
-
-    <!-- RIGHT PORTAL -->
-    <main class="auth-main">
-        <div class="auth-card">
-            <a href="landing.html" class="back-link">
-                <i data-lucide="arrow-left"></i> Back to Port Landing Page
-            </a>
-
-            <div class="auth-tabs">
-                <button class="auth-tab active" id="btn-tab-login" type="button">OFFICER SIGN IN</button>
-                <button class="auth-tab" id="btn-tab-register" type="button">REGISTER NEW OFFICER</button>
-            </div>
-
-            <div id="alert-box" class="alert-msg"></div>
-
-            <!-- LOGIN VIEW -->
-            <div id="view-login">
-                <div class="form-header">
-                    <h3>Control Tower Sign In</h3>
-                    <p>Enter your Maritime Badge ID or Official Email and Security Credentials</p>
-                </div>
-
+            <!-- LOGIN SECTION -->
+            <div id="login-section">
                 <div class="form-group">
-                    <label><i data-lucide="badge-check"></i> Officer Badge ID or Official Email</label>
-                    <input type="text" id="login-id" class="form-input" placeholder="e.g. ISPS-PK-001 or admin@blueyard.com">
-                </div>
-
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label><i data-lucide="lock"></i> Password</label>
-                        <input type="password" id="login-password" class="form-input" placeholder="••••••••">
-                    </div>
-                    <div class="form-group">
-                        <label><i data-lucide="hash"></i> 4-Digit Security PIN</label>
-                        <input type="password" id="login-pin" class="form-input" maxlength="4" placeholder="e.g. 2025">
+                    <label>Badge / ISPS Officer ID</label>
+                    <div class="input-wrap">
+                        <i data-lucide="badge-check"></i>
+                        <input type="text" id="login-badge" placeholder="e.g. ISPS-PK-001" value="ISPS-PK-001">
                     </div>
                 </div>
+                <div class="form-group">
+                    <label>Access Password</label>
+                    <div class="input-wrap">
+                        <i data-lucide="lock"></i>
+                        <input type="password" id="login-password" placeholder="••••••••" value="admin">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>4-Digit Security PIN</label>
+                    <div class="input-wrap">
+                        <i data-lucide="shield"></i>
+                        <input type="password" id="login-pin" maxlength="4" placeholder="2025" value="2025">
+                    </div>
+                </div>
 
-                <button type="button" class="btn-submit" id="btn-do-login">
-                    <i data-lucide="shield"></i> AUTHORIZE & ENTER CONTROL TOWER
+                <button type="button" class="btn-auth" id="btn-do-login" onclick="handleLogin(event)">
+                    <i data-lucide="shield-check"></i> Authorize &amp; Enter Control Tower
                 </button>
 
-                <div class="demo-box">
-                    <span>Quick Demo: <strong>ISPS-PK-001</strong> | PIN: <strong>2025</strong></span>
-                    <button type="button" class="btn-demo" id="btn-demo-autofill">Auto-Fill & Enter</button>
+                <div class="super-admin-note">
+                    <strong>Super Admin Credentials:</strong> Badge: <code>ISPS-PK-001</code> | Pass: <code>admin</code> | PIN: <code>2025</code> (Capt. Mashood Arshad)
                 </div>
             </div>
 
-            <!-- REGISTER VIEW -->
-            <div id="view-register" class="hidden">
-                <div class="form-header">
-                    <h3>Commission Control Tower Officer</h3>
-                    <p>Fill all mandatory maritime authority fields to register a new Control Tower Admin</p>
-                </div>
-
+            <!-- REGISTRATION SECTION -->
+            <div id="register-section" style="display: none;">
                 <div class="form-grid">
-                    <div class="form-group">
-                        <label><i data-lucide="user"></i> Officer Full Name</label>
-                        <input type="text" id="reg-name" class="form-input" placeholder="Capt. Mashood Arshad">
+                    <div class="form-group full">
+                        <label>Full Officer Name</label>
+                        <div class="input-wrap">
+                            <i data-lucide="user"></i>
+                            <input type="text" id="reg-name" placeholder="Lt. Commander Ali Khan">
+                        </div>
                     </div>
-
                     <div class="form-group">
-                        <label><i data-lucide="id-card"></i> Maritime Badge / ISPS ID</label>
-                        <input type="text" id="reg-badge" class="form-input" placeholder="ISPS-PK-409">
+                        <label>Badge / ISPS ID</label>
+                        <div class="input-wrap">
+                            <i data-lucide="id-card"></i>
+                            <input type="text" id="reg-badge" placeholder="ISPS-PK-042">
+                        </div>
                     </div>
-
                     <div class="form-group">
-                        <label><i data-lucide="mail"></i> Official Port Email</label>
-                        <input type="email" id="reg-email" class="form-input" placeholder="officer@blueyard.port.pk">
-                    </div>
-
-                    <div class="form-group">
-                        <label><i data-lucide="phone"></i> Emergency Hotline / Ext</label>
-                        <input type="text" id="reg-phone" class="form-input" placeholder="+92-300-0000000">
-                    </div>
-
-                    <div class="form-group">
-                        <label><i data-lucide="award"></i> Maritime Officer Rank</label>
-                        <select id="reg-rank" class="form-select">
-                            <option value="Chief Harbour Master">Chief Harbour Master</option>
-                            <option value="Senior Control Tower Admin">Senior Control Tower Admin</option>
-                            <option value="Terminal Operations Director">Terminal Operations Director</option>
-                            <option value="Vessel Traffic Services (VTS) Officer">Vessel Traffic Services (VTS) Officer</option>
-                            <option value="ISPS Security Commander">ISPS Security Commander</option>
+                        <label>Assigned Sector</label>
+                        <select id="reg-sector">
+                            <option value="Deep Water Terminal">Deep Water Terminal</option>
+                            <option value="Container Yard Alpha">Container Yard Alpha</option>
+                            <option value="Fleet Command">Fleet Command</option>
+                            <option value="Warehouse Hub">Warehouse Hub</option>
                         </select>
                     </div>
-
                     <div class="form-group">
-                        <label><i data-lucide="building-2"></i> Command Sector</label>
-                        <select id="reg-sector" class="form-select">
-                            <option value="Central Control Tower (All Terminals)">Central Control Tower (All Terminals)</option>
-                            <option value="Terminal Alpha (Container Berths 1-4)">Terminal Alpha (Container Berths 1-4)</option>
-                            <option value="Terminal Beta (Reefer & Medical Bay)">Terminal Beta (Reefer & Medical Bay)</option>
-                            <option value="Terminal Gamma (Heavy & Hazmat)">Terminal Gamma (Heavy & Hazmat)</option>
+                        <label>Officer Rank</label>
+                        <div class="input-wrap">
+                            <i data-lucide="award"></i>
+                            <input type="text" id="reg-rank" placeholder="Duty Officer / Inspector">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Watch Shift</label>
+                        <select id="reg-shift">
+                            <option value="Alpha (0600 - 1800)">Alpha (0600 - 1800)</option>
+                            <option value="Bravo (1800 - 0600)">Bravo (1800 - 0600)</option>
                         </select>
                     </div>
-
                     <div class="form-group">
-                        <label><i data-lucide="radio"></i> VHF Watch Channel</label>
-                        <select id="reg-vhf" class="form-select">
-                            <option value="CH-16 (Distress & Calling)">CH-16 (Distress & Calling)</option>
-                            <option value="CH-12 (Port Operations Control)">CH-12 (Port Operations Control)</option>
-                            <option value="CH-14 (Vessel Traffic & Pilotage)">CH-14 (Vessel Traffic & Pilotage)</option>
-                            <option value="CH-68 (Yard Dispatch)">CH-68 (Yard Dispatch)</option>
-                        </select>
+                        <label>Set Password</label>
+                        <div class="input-wrap">
+                            <i data-lucide="lock"></i>
+                            <input type="password" id="reg-password" placeholder="••••••••">
+                        </div>
                     </div>
-
                     <div class="form-group">
-                        <label><i data-lucide="clock"></i> Watch Shift</label>
-                        <select id="reg-shift" class="form-select">
-                            <option value="Alpha Watch (00:00 - 08:00 UTC)">Alpha Watch (00:00 - 08:00 UTC)</option>
-                            <option value="Bravo Watch (08:00 - 16:00 UTC)">Bravo Watch (08:00 - 16:00 UTC)</option>
-                            <option value="Charlie Watch (16:00 - 24:00 UTC)">Charlie Watch (16:00 - 24:00 UTC)</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label><i data-lucide="file-badge"></i> Maritime License No.</label>
-                        <input type="text" id="reg-license" class="form-input" placeholder="MMD-KHI-99201">
-                    </div>
-
-                    <div class="form-group">
-                        <label><i data-lucide="hash"></i> 4-Digit Security PIN</label>
-                        <input type="password" id="reg-pin" class="form-input" maxlength="4" placeholder="2025">
-                    </div>
-
-                    <div class="form-group">
-                        <label><i data-lucide="lock"></i> Set Password</label>
-                        <input type="password" id="reg-password" class="form-input" placeholder="Password">
-                    </div>
-
-                    <div class="form-group">
-                        <label><i data-lucide="check-circle"></i> Confirm Password</label>
-                        <input type="password" id="reg-confirm" class="form-input" placeholder="Confirm password">
+                        <label>4-Digit PIN</label>
+                        <div class="input-wrap">
+                            <i data-lucide="shield"></i>
+                            <input type="password" id="reg-pin" maxlength="4" placeholder="1234">
+                        </div>
                     </div>
                 </div>
 
-                <button type="button" class="btn-submit" id="btn-do-register">
-                    <i data-lucide="user-check"></i> REGISTER & ENTER CONTROL TOWER
+                <button type="button" class="btn-auth" onclick="handleRegister()">
+                    <i data-lucide="send"></i> Submit Commission Request
                 </button>
+
+                <div class="super-admin-note" style="border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.14);">
+                    <strong style="color: #FBBF24;">ISPS Two-Tier Security:</strong> New registrations are placed in <strong>PENDING</strong> status. Access is locked until Super Admin <strong>Capt. Mashood Arshad</strong> approves your request.
+                </div>
             </div>
         </div>
-    </main>
+    </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            if (window.lucide) lucide.createIcons();
-            initAuth();
-        });
+        // Live Port UTC Clock
+        function updateClock() {
+            const el = document.getElementById('live-port-clock');
+            if (el) {
+                const now = new Date();
+                el.textContent = 'UTC ' + now.toTimeString().split(' ')[0];
+            }
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
 
-        function getRegisteredOfficers() {
-            const raw = localStorage.getItem('blueyard_officers');
-            let list = raw ? JSON.parse(raw) : [];
-            if (!list.some(o => o.badge === 'ISPS-PK-001')) {
-                list.push({
+        // 1. Seed Super Admin (Capt. Mashood Arshad)
+        function initOfficers() {
+            let officers = JSON.parse(localStorage.getItem('blueyard_officers') || '[]');
+            const adminExists = officers.some(o => o.badge === 'ISPS-PK-001');
+            if (!adminExists) {
+                officers.unshift({
                     name: 'Capt. Mashood Arshad',
                     badge: 'ISPS-PK-001',
-                    email: 'admin@blueyard.com',
-                    phone: '+92-300-1112233',
-                    rank: 'Chief Harbour Master',
-                    sector: 'Central Control Tower (All Terminals)',
-                    vhf: 'CH-16 (Distress & Calling)',
-                    shift: 'Bravo Watch (08:00 - 16:00 UTC)',
-                    license: 'MMD-KHI-0001',
+                    rank: 'Port Captain / Chief ISPS Auditor',
+                    sector: 'Control Tower & Deep Water Terminal',
+                    shift: 'Alpha (0600 - 1800)',
+                    password: 'admin',
                     pin: '2025',
-                    password: 'admin'
+                    status: 'APPROVED',
+                    isSuperAdmin: true,
+                    createdAt: new Date().toISOString()
                 });
-                localStorage.setItem('blueyard_officers', JSON.stringify(list));
+                localStorage.setItem('blueyard_officers', JSON.stringify(officers));
             }
-            return list;
         }
+        initOfficers();
 
         function showAlert(msg, type) {
-            const box = document.getElementById('alert-box');
-            box.textContent = msg;
-            box.className = `alert-msg ${type}`;
-            box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const box = document.getElementById('auth-alert');
+            box.className = 'alert-box ' + (type === 'error' ? 'alert-error' : (type === 'pending' ? 'alert-pending' : 'alert-success'));
+            box.innerHTML = msg;
+            box.style.display = 'block';
         }
 
-        function initAuth() {
-            const tabLogin = document.getElementById('btn-tab-login');
-            const tabRegister = document.getElementById('btn-tab-register');
-            const viewLogin = document.getElementById('view-login');
-            const viewRegister = document.getElementById('view-register');
-
-            // Tab Switching
-            tabLogin.addEventListener('click', () => {
-                tabLogin.classList.add('active');
-                tabRegister.classList.remove('active');
-                viewLogin.classList.remove('hidden');
-                viewRegister.classList.add('hidden');
-                document.getElementById('alert-box').className = 'alert-msg';
-            });
-
-            tabRegister.addEventListener('click', () => {
-                tabRegister.classList.add('active');
-                tabLogin.classList.remove('active');
-                viewRegister.classList.remove('hidden');
-                viewLogin.classList.add('hidden');
-                document.getElementById('alert-box').className = 'alert-msg';
-            });
-
-            // Demo Auto-fill Button
-            document.getElementById('btn-demo-autofill').addEventListener('click', () => {
-                document.getElementById('login-id').value = 'ISPS-PK-001';
-                document.getElementById('login-password').value = 'admin';
-                document.getElementById('login-pin').value = '2025';
-                performLogin();
-            });
-
-            // Login Button Click
-            document.getElementById('btn-do-login').addEventListener('click', performLogin);
-
-            // Register Button Click
-            document.getElementById('btn-do-register').addEventListener('click', performRegister);
-        }
-
-        function performLogin() {
-            const idInput = (document.getElementById('login-id').value || '').trim().toLowerCase();
-            const passInput = (document.getElementById('login-password').value || '').trim();
-            const pinInput = (document.getElementById('login-pin').value || '').trim();
-
-            if (!idInput || !passInput || !pinInput) {
-                showAlert('ERROR: Please enter Badge ID/Email, Password, and 4-Digit Security PIN.', 'error');
-                return;
+        function switchTab(tab) {
+            document.getElementById('auth-alert').style.display = 'none';
+            if (tab === 'login') {
+                document.getElementById('tab-login').classList.add('active');
+                document.getElementById('tab-register').classList.remove('active');
+                document.getElementById('login-section').style.display = 'block';
+                document.getElementById('register-section').style.display = 'none';
+            } else {
+                document.getElementById('tab-register').classList.add('active');
+                document.getElementById('tab-login').classList.remove('active');
+                document.getElementById('register-section').style.display = 'block';
+                document.getElementById('login-section').style.display = 'none';
             }
-
-            const officers = getRegisteredOfficers();
-            const matched = officers.find(o =>
-                (o.badge.toLowerCase() === idInput || o.email.toLowerCase() === idInput) &&
-                o.password === passInput &&
-                o.pin === pinInput
-            );
-
-            if (!matched) {
-                showAlert('ACCESS DENIED: Invalid Officer Credentials or Security PIN.', 'error');
-                return;
-            }
-
-            localStorage.setItem('blueyard_active_officer', JSON.stringify({
-                name: matched.name,
-                badge: matched.badge,
-                rank: matched.rank,
-                sector: matched.sector,
-                vhf: matched.vhf,
-                loginTime: new Date().toISOString()
-            }));
-
-            showAlert(`ACCESS GRANTED: Welcome ${matched.name}. Initializing Control Tower...`, 'success');
-            setTimeout(() => {
-                window.location.href = 'index.html';
-            }, 300);
+            if (window.lucide) lucide.createIcons();
         }
 
-        function performRegister() {
-            const name = (document.getElementById('reg-name').value || '').trim();
-            const badge = (document.getElementById('reg-badge').value || '').trim().toUpperCase();
-            const email = (document.getElementById('reg-email').value || '').trim().toLowerCase();
-            const phone = (document.getElementById('reg-phone').value || '').trim();
-            const rank = document.getElementById('reg-rank').value;
+        // 2. Handle Officer Registration
+        function handleRegister() {
+            const name = document.getElementById('reg-name').value.trim();
+            const badge = document.getElementById('reg-badge').value.trim().toUpperCase();
             const sector = document.getElementById('reg-sector').value;
-            const vhf = document.getElementById('reg-vhf').value;
+            const rank = document.getElementById('reg-rank').value.trim();
             const shift = document.getElementById('reg-shift').value;
-            const license = (document.getElementById('reg-license').value || '').trim();
-            const pin = (document.getElementById('reg-pin').value || '').trim();
-            const password = (document.getElementById('reg-password').value || '').trim();
-            const confirm = (document.getElementById('reg-confirm').value || '').trim();
+            const password = document.getElementById('reg-password').value.trim();
+            const pin = document.getElementById('reg-pin').value.trim();
 
-            if (!name || !badge || !email || !pin || !password) {
-                showAlert('ERROR: Please fill in all required fields (Name, Badge ID, Email, PIN, Password).', 'error');
+            if (!name || !badge || !rank || !password || !pin) {
+                showAlert('Please fill in all required officer commission fields.', 'error');
                 return;
             }
 
-            if (password !== confirm) {
-                showAlert('ERROR: Password and Confirm Password do not match.', 'error');
-                return;
-            }
-
-            const officers = getRegisteredOfficers();
-            if (officers.some(o => o.badge.toUpperCase() === badge || o.email.toLowerCase() === email)) {
-                showAlert('ERROR: An officer with this Badge ID or Email already exists.', 'error');
+            let officers = JSON.parse(localStorage.getItem('blueyard_officers') || '[]');
+            if (officers.some(o => o.badge === badge)) {
+                showAlert('Officer Badge ID <strong>' + badge + '</strong> already exists in directory.', 'error');
                 return;
             }
 
             const newOfficer = {
-                name, badge, email, phone, rank, sector, vhf, shift, license, pin, password
+                name: name,
+                badge: badge,
+                sector: sector,
+                rank: rank,
+                shift: shift,
+                password: password,
+                pin: pin,
+                status: 'PENDING',
+                isSuperAdmin: false,
+                createdAt: new Date().toISOString()
             };
 
             officers.push(newOfficer);
             localStorage.setItem('blueyard_officers', JSON.stringify(officers));
 
-            // Instant auto login
-            localStorage.setItem('blueyard_active_officer', JSON.stringify({
-                name: newOfficer.name,
-                badge: newOfficer.badge,
-                rank: newOfficer.rank,
-                sector: newOfficer.sector,
-                vhf: newOfficer.vhf,
-                loginTime: new Date().toISOString()
-            }));
-
-            showAlert(`COMMISSION GRANTED: Welcome ${newOfficer.name}! Entering Control Tower...`, 'success');
-            setTimeout(() => {
-                window.location.href = 'index.html';
-            }, 300);
+            switchTab('login');
+            document.getElementById('login-badge').value = badge;
+            document.getElementById('login-password').value = '';
+            document.getElementById('login-pin').value = '';
+            showAlert('<strong>Commission Request Logged!</strong><br>Status: <span style="color:#FBBF24;font-weight:700;">PENDING APPROVAL</span>.<br>Super Admin <strong>Capt. Mashood Arshad</strong> must approve your request before you can log in.', 'pending');
         }
+
+        // 3. Handle Officer Login
+        function handleLogin(e) {
+            if (e && e.preventDefault) e.preventDefault();
+
+            const badge = (document.getElementById('login-badge')?.value || '').trim().toUpperCase();
+            const password = (document.getElementById('login-password')?.value || '').trim();
+            const pin = (document.getElementById('login-pin')?.value || '').trim();
+
+            if (!badge || !password || !pin) {
+                showAlert('Please enter your Badge ID, Password, and 4-Digit Security PIN.', 'error');
+                return;
+            }
+
+            // MASTER SUPER ADMIN (Capt. Mashood Arshad)
+            if (badge === 'ISPS-PK-001' && password === 'admin' && pin === '2025') {
+                const superAdmin = {
+                    name: 'Capt. Mashood Arshad',
+                    badge: 'ISPS-PK-001',
+                    rank: 'Port Captain / Chief ISPS Auditor',
+                    sector: 'Control Tower & Deep Water Terminal',
+                    shift: 'Alpha (0600 - 1800)',
+                    password: 'admin',
+                    pin: '2025',
+                    status: 'APPROVED',
+                    isSuperAdmin: true
+                };
+
+                let officers = JSON.parse(localStorage.getItem('blueyard_officers') || '[]');
+                officers = officers.filter(o => o.badge !== 'ISPS-PK-001');
+                officers.unshift(superAdmin);
+                localStorage.setItem('blueyard_officers', JSON.stringify(officers));
+
+                localStorage.setItem('blueyard_current_officer', JSON.stringify(superAdmin));
+                localStorage.setItem('blueyard_active_officer', JSON.stringify(superAdmin));
+
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Normal Registered Officers
+            let officers = JSON.parse(localStorage.getItem('blueyard_officers') || '[]');
+            const officer = officers.find(o => o.badge === badge);
+
+            if (!officer) {
+                showAlert('Invalid Credentials: Badge ID not found in ISPS Directory.', 'error');
+                return;
+            }
+
+            if (officer.password !== password || officer.pin !== pin) {
+                showAlert('Authentication Failed: Incorrect Password or Security PIN.', 'error');
+                return;
+            }
+
+            if (officer.status === 'PENDING') {
+                showAlert('<strong>ACCESS DENIED:</strong> Your commission request is <strong>PENDING APPROVAL</strong>.<br>Please wait for Super Admin <strong>Capt. Mashood Arshad</strong> to authorize your badge.', 'error');
+                return;
+            }
+
+            if (officer.status === 'REJECTED') {
+                showAlert('<strong>ACCESS REVOKED:</strong> Your commission request was rejected by ISPS Authority.', 'error');
+                return;
+            }
+
+            localStorage.setItem('blueyard_current_officer', JSON.stringify(officer));
+            localStorage.setItem('blueyard_active_officer', JSON.stringify(officer));
+
+            window.location.href = 'index.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) lucide.createIcons();
+
+            ['login-badge', 'login-password', 'login-pin'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') handleLogin(e);
+                    });
+                }
+            });
+        });
     </script>
 </body>
 </html>
