@@ -97,15 +97,11 @@
                 <div style="text-align:center; padding:40px; color:var(--text-muted);">Loading fleet registry...</div>
             </div>
 
-            <!-- Vehicle Detail Modal (Hidden by default) -->
-            <div class="fleet-detail-overlay" id="fleet-detail-overlay" style="display:none;" onclick="closeFleetDetail(event)">
+            <!-- Full-Sized Executive Fleet Command Inspector Modal -->
+            <div class="fleet-detail-overlay" id="fleet-detail-overlay" style="display:none;" onclick="handleFleetOverlayClick(event)">
                 <div class="fleet-detail-card" id="fleet-detail-card">
-                    <div class="fleet-detail-header">
-                        <h3 id="detail-vehicle-name">--</h3>
-                        <button class="btn btn-ghost btn-sm" onclick="closeFleetDetail()"><i data-lucide="x"></i></button>
-                    </div>
-                    <div class="fleet-detail-body" id="fleet-detail-body">
-                        <!-- Dynamically populated -->
+                    <div id="fleet-detail-body">
+                        <!-- Dynamically populated by js/fleet.js -->
                     </div>
                 </div>
             </div>
