@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Blue Yard Logistics — Port Digital Twin</title>
+    <title>Blue Yard Logistics — National Digital Twin & Port Command</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/map.css">
     <link href="https://unpkg.com/maplibre-gl@4.1.2/dist/maplibre-gl.css" rel="stylesheet">
     <script src="https://unpkg.com/maplibre-gl@4.1.2/dist/maplibre-gl.js"></script>
@@ -16,61 +16,133 @@
     <!-- Loading Screen -->
     <div class="map-loading" id="map-loading">
         <div class="map-loading-inner">
-            <div class="map-loading-logo">BY</div>
+            <div class="map-loading-logo">
+                <i data-lucide="satellite" style="width:28px;height:28px;color:#22D3EE;"></i>
+            </div>
             <div class="map-loading-title">BLUE YARD LOGISTICS</div>
-            <div class="map-loading-sub">Loading Satellite Imagery...</div>
+            <div class="map-loading-sub" id="load-status-text">Synchronizing Pakistan Logistics Satellite Telemetry...</div>
             <div class="map-loading-bar"><div class="map-loading-fill" id="load-fill"></div></div>
         </div>
     </div>
 
-    <!-- Top HUD -->
+    <!-- Top Tactical HUD -->
     <div class="map-hud-top">
         <div class="map-hud-left">
-            <a href="index.html" class="map-back-btn"><i data-lucide="arrow-left"></i> Dashboard</a>
-            <div class="map-hud-title">Port Digital Twin</div>
+            <a href="index.html" class="map-back-btn"><i data-lucide="arrow-left"></i> Command Center</a>
+            <div class="map-hud-brand">
+                <span class="map-hud-title">National Logistics Digital Twin</span>
+                <span class="map-hud-sub">Pakistan Motorways & Port Corridors</span>
+            </div>
         </div>
+
+        <!-- Quick Viewport Camera Presets -->
+        <div class="map-camera-presets">
+            <button class="preset-btn active" onclick="flyToPreset('national')" id="btn-cam-national">
+                <i data-lucide="map"></i> Pakistan Spine
+            </button>
+            <button class="preset-btn" onclick="flyToPreset('port')" id="btn-cam-port">
+                <i data-lucide="anchor"></i> Port Qasim & KPT
+            </button>
+            <button class="preset-btn" onclick="flyToPreset('central')" id="btn-cam-central">
+                <i data-lucide="factory"></i> Punjab Hubs
+            </button>
+            <button class="preset-btn" onclick="flyToPreset('north')" id="btn-cam-north">
+                <i data-lucide="mountain"></i> Northern Gateway
+            </button>
+        </div>
+
         <div class="map-hud-right">
-            <div class="map-hud-mode" id="map-mode-label">SATELLITE</div>
-            <div class="map-hud-time" id="map-time"></div>
+            <div class="telemetry-badge">
+                <span class="telemetry-pulse"></span>
+                <span class="telemetry-text">LIVE DISPATCH TELEMETRY</span>
+            </div>
+            <div class="map-hud-time" id="map-time">--:--:-- UTC</div>
         </div>
     </div>
 
     <!-- Map Style Switcher -->
     <div class="map-style-switcher">
-        <button class="style-btn active" onclick="switchMapStyle('satellite')" id="btn-satellite">Satellite</button>
-        <button class="style-btn" onclick="switchMapStyle('streets')" id="btn-streets">Streets</button>
-        <button class="style-btn" onclick="switchMapStyle('dark')" id="btn-dark">Dark</button>
+        <button class="style-btn active" onclick="switchMapStyle('satellite')" id="btn-satellite">
+            <i data-lucide="globe"></i> Satellite
+        </button>
+        <button class="style-btn" onclick="switchMapStyle('dark')" id="btn-dark">
+            <i data-lucide="moon"></i> Tactical Dark
+        </button>
+        <button class="style-btn" onclick="switchMapStyle('streets')" id="btn-streets">
+            <i data-lucide="navigation"></i> Highways
+        </button>
     </div>
 
     <!-- Layer Controls -->
     <div class="map-layers" id="map-layers">
         <div class="map-layers-header" onclick="toggleLayers()">
-            <i data-lucide="layers"></i> Layers
+            <div class="layers-header-title">
+                <i data-lucide="layers"></i> Tactical Layers
+            </div>
+            <i data-lucide="chevron-down" id="layers-toggle-arrow"></i>
         </div>
         <div class="map-layers-body" id="layers-body">
-            <label class="layer-toggle"><input type="checkbox" checked onchange="toggleMapLayer('vessels-layer', this.checked)"> Vessels</label>
-            <label class="layer-toggle"><input type="checkbox" checked onchange="toggleMapLayer('terminals-layer', this.checked)"> Terminals</label>
-            <label class="layer-toggle"><input type="checkbox" checked onchange="toggleMapLayer('warehouses-layer', this.checked)"> Warehouses</label>
-            <label class="layer-toggle"><input type="checkbox" checked onchange="toggleMapLayer('vehicles-layer', this.checked)"> Vehicles</label>
-            <label class="layer-toggle"><input type="checkbox" checked onchange="toggleMapLayer('routes-layer', this.checked)"> Routes</label>
-            <label class="layer-toggle"><input type="checkbox" checked onchange="toggleMapLayer('yard-layer', this.checked)"> Yard Blocks</label>
+            <label class="layer-toggle">
+                <input type="checkbox" checked onchange="toggleMapLayer('vessels', this.checked)">
+                <span class="layer-indicator vessel-ind"></span> Maritime Vessels (Port)
+            </label>
+            <label class="layer-toggle">
+                <input type="checkbox" checked onchange="toggleMapLayer('terminals', this.checked)">
+                <span class="layer-indicator terminal-ind"></span> Port Terminals & Berths
+            </label>
+            <label class="layer-toggle">
+                <input type="checkbox" checked onchange="toggleMapLayer('warehouses', this.checked)">
+                <span class="layer-indicator warehouse-ind"></span> Nationwide Warehouses
+            </label>
+            <label class="layer-toggle">
+                <input type="checkbox" checked onchange="toggleMapLayer('vehicles', this.checked)">
+                <span class="layer-indicator vehicle-ind"></span> Dispatched Fleet (V1–V6)
+            </label>
+            <label class="layer-toggle">
+                <input type="checkbox" checked onchange="toggleMapLayer('motorways', this.checked)">
+                <span class="layer-indicator route-ind"></span> Motorway Spine (M-9/M-5/M-2)
+            </label>
         </div>
     </div>
 
-    <!-- Search -->
+    <!-- Live Corridor Status Strip -->
+    <div class="map-status-strip">
+        <div class="strip-item">
+            <span class="strip-label">Active Transits</span>
+            <span class="strip-val" id="stat-active-transits">0</span>
+        </div>
+        <div class="strip-divider"></div>
+        <div class="strip-item">
+            <span class="strip-label">Network Hubs</span>
+            <span class="strip-val" id="stat-network-hubs">9 Hubs</span>
+        </div>
+        <div class="strip-divider"></div>
+        <div class="strip-item">
+            <span class="strip-label">Transit Cargo</span>
+            <span class="strip-val" id="stat-transit-weight">0 MT</span>
+        </div>
+    </div>
+
+    <!-- Search HUD -->
     <div class="map-search">
         <i data-lucide="search"></i>
-        <input type="text" id="map-search-input" placeholder="Search vessel, container, warehouse...">
+        <input type="text" id="map-search-input" placeholder="Search vessel, container, city, warehouse (e.g. Lahore, V1, CNT)..." onkeyup="handleMapSearch(this.value)">
     </div>
 
-    <!-- Info Panel -->
+    <!-- Comprehensive Telemetry Info Panel -->
     <div class="map-info-panel" id="map-info-panel">
         <div class="map-info-header">
-            <h3 id="info-title">Select an Object</h3>
-            <button class="map-info-close" onclick="closeInfoPanel()"><i data-lucide="x"></i></button>
+            <div class="info-header-content">
+                <span class="info-header-tag" id="info-tag">NODE DOSSIER</span>
+                <h3 id="info-title">Select an Object</h3>
+            </div>
+            <button class="map-info-close" onclick="closeInfoPanel()" title="Close Inspector"><i data-lucide="x"></i></button>
         </div>
         <div class="map-info-body" id="info-body">
-            <p class="map-info-hint">Click any marker on the map to view operational details.</p>
+            <div class="map-info-placeholder">
+                <i data-lucide="navigation-2" style="width:36px;height:36px;color:#06B6D4;opacity:0.7;"></i>
+                <p>Click any vessel, warehouse hub, or moving vehicle to inspect live operational telemetry.</p>
+            </div>
         </div>
     </div>
 
@@ -78,6 +150,8 @@
     <div id="port-map"></div>
 
     <script src="js/port-map.js"></script>
-    <script>lucide.createIcons();</script>
+    <script>
+        lucide.createIcons();
+    </script>
 </body>
 </html>
