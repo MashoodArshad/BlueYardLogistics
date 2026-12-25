@@ -1349,3 +1349,74 @@ body.audit-page::-webkit-scrollbar-thumb:hover { background: var(--teal-main); }
     .kpi-strip, .fleet-grid, .warehouse-grid { grid-template-columns: 1fr; }
     .content { padding: 16px; }
 }
+/* ===================================================
+   BLUE YARD LOGISTICS - AUTH & OFFICER REGISTRATION FIX
+   =================================================== */
+
+/* Ensure the outer wrapper allows page scrolling */
+.auth-wrapper,
+.login-container,
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    overflow-y: auto;
+}
+
+/* Ensure the registration card has max-height and smooth scroll */
+.auth-card,
+.login-card,
+.register-card,
+.officer-reg-card,
+.modal-content {
+    max-height: 88vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-bottom: 2.5rem !important;
+    position: relative;
+    box-sizing: border-box;
+}
+
+/* Keep submit button clearly visible with bottom margin */
+.auth-card button[type="submit"],
+.login-card button[type="submit"],
+.officer-reg-card .btn-submit,
+.btn-register-officer {
+    margin-top: 1rem;
+    margin-bottom: 1.5rem;
+    display: block;
+    width: 100%;
+}
+
+/* Elegant Slim Scrollbar for Auth Card */
+.auth-card::-webkit-scrollbar,
+.login-card::-webkit-scrollbar,
+.register-card::-webkit-scrollbar,
+.officer-reg-card::-webkit-scrollbar {
+    width: 6px;
+}
+
+.auth-card::-webkit-scrollbar-track,
+.login-card::-webkit-scrollbar-track,
+.register-card::-webkit-scrollbar-track,
+.officer-reg-card::-webkit-scrollbar-track {
+    background: rgba(15, 23, 42, 0.4);
+    border-radius: 4px;
+}
+
+.auth-card::-webkit-scrollbar-thumb,
+.login-card::-webkit-scrollbar-thumb,
+.register-card::-webkit-scrollbar-thumb,
+.officer-reg-card::-webkit-scrollbar-thumb {
+    background: #38bdf8;
+    border-radius: 4px;
+}
+
+.auth-card::-webkit-scrollbar-thumb:hover,
+.login-card::-webkit-scrollbar-thumb:hover,
+.register-card::-webkit-scrollbar-thumb:hover,
+.officer-reg-card::-webkit-scrollbar-thumb:hover {
+    background: #0ea5e9;
+}

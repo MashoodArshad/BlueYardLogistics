@@ -19,7 +19,8 @@
             font-family: 'Inter', sans-serif;
             color: #F8FAFC;
             position: relative;
-            overflow: hidden;
+            overflow-x: hidden;
+            overflow-y: auto;
         }
 
         /* =========================================================
@@ -158,10 +159,12 @@
             z-index: 20;
             width: 100%;
             max-width: 530px;
-            /* Transparent background so live radar & ships show right through */
-            background: rgba(11, 31, 58, 0.36);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
+            max-height: calc(100vh - 48px);
+            display: flex;
+            flex-direction: column;
+            background: rgba(11, 31, 58, 0.48);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             border: 1px solid rgba(20, 184, 166, 0.38);
             border-top: 3px solid #14B8A6;
             border-radius: 18px;
@@ -176,9 +179,10 @@
         }
 
         .auth-header {
-            padding: 22px 28px 18px;
+            flex-shrink: 0;
+            padding: 20px 28px 16px;
             text-align: center;
-            background: rgba(7, 21, 39, 0.35);
+            background: rgba(7, 21, 39, 0.45);
             border-bottom: 1px solid rgba(255, 255, 255, 0.12);
         }
 
@@ -213,8 +217,8 @@
         }
 
         .auth-header .logo-box {
-            width: 48px;
-            height: 48px;
+            width: 44px;
+            height: 44px;
             background: linear-gradient(135deg, #14B8A6 0%, #0D9488 100%);
             border-radius: 12px;
             display: inline-flex;
@@ -222,14 +226,14 @@
             justify-content: center;
             color: #FFFFFF;
             font-weight: 900;
-            font-size: 15px;
+            font-size: 14px;
             margin-bottom: 8px;
             box-shadow: 0 6px 20px rgba(20, 184, 166, 0.45);
             border: 1px solid rgba(255, 255, 255, 0.3);
         }
 
         .auth-header h1 {
-            font-size: 19px;
+            font-size: 18px;
             font-weight: 800;
             color: #FFFFFF;
             letter-spacing: 0.5px;
@@ -247,6 +251,7 @@
 
         /* Tabs */
         .auth-tabs {
+            flex-shrink: 0;
             display: flex;
             background: rgba(7, 21, 39, 0.42);
             border-bottom: 1px solid rgba(255, 255, 255, 0.12);
@@ -283,9 +288,28 @@
             box-shadow: 0 4px 15px rgba(20, 184, 166, 0.4);
         }
 
-        /* Form Body */
+        /* Form Body with Smooth Internal Scrollbar */
         .auth-content {
-            padding: 24px 28px 26px;
+            padding: 22px 28px 28px;
+            overflow-y: auto;
+            flex: 1;
+            scrollbar-width: thin;
+            scrollbar-color: #14B8A6 rgba(7, 21, 39, 0.4);
+        }
+
+        .auth-content::-webkit-scrollbar {
+            width: 6px;
+        }
+        .auth-content::-webkit-scrollbar-track {
+            background: rgba(7, 21, 39, 0.4);
+            border-radius: 4px;
+        }
+        .auth-content::-webkit-scrollbar-thumb {
+            background: #14B8A6;
+            border-radius: 4px;
+        }
+        .auth-content::-webkit-scrollbar-thumb:hover {
+            background: #2DD4BF;
         }
 
         .form-grid {
@@ -295,7 +319,7 @@
         }
 
         .form-group { margin-bottom: 14px; }
-        .form-group.full { grid-column: span 2; margin-bottom: 4px; }
+        .form-group.full { grid-column: span 2; margin-bottom: 8px; }
 
         .form-group label {
             display: block;
@@ -328,7 +352,7 @@
             width: 100%;
             height: 42px;
             padding: 8px 12px 8px 38px;
-            background: rgba(7, 21, 39, 0.48);
+            background: rgba(7, 21, 39, 0.6);
             border: 1px solid rgba(255, 255, 255, 0.24);
             border-radius: 9px;
             font-size: 13px;
@@ -346,7 +370,7 @@
         .form-group input:focus,
         .form-group select:focus {
             border-color: #14B8A6;
-            background: rgba(7, 21, 39, 0.72);
+            background: rgba(7, 21, 39, 0.85);
             box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.25);
         }
 
@@ -367,8 +391,9 @@
             justify-content: center;
             gap: 8px;
             transition: all 0.25s ease;
-            margin-top: 8px;
+            margin-top: 10px;
             box-shadow: 0 8px 24px rgba(20, 184, 166, 0.4);
+            flex-shrink: 0;
         }
 
         .btn-auth:hover {
@@ -407,19 +432,20 @@
 
         /* Footer Info Box */
         .super-admin-note {
-            background: rgba(7, 21, 39, 0.45);
+            background: rgba(7, 21, 39, 0.55);
             border: 1px dashed rgba(20, 184, 166, 0.4);
             border-radius: 9px;
-            padding: 11px 14px;
+            padding: 12px 14px;
             font-size: 11.5px;
             color: #E2E8F0;
             margin-top: 16px;
+            margin-bottom: 6px;
             line-height: 1.5;
         }
         .super-admin-note strong { color: #2DD4BF; }
         .super-admin-note code {
             font-family: 'JetBrains Mono', monospace;
-            background: rgba(20, 184, 166, 0.2);
+            background: rgba(20, 184, 166, 0.25);
             color: #FFFFFF;
             padding: 2px 6px;
             border-radius: 4px;
@@ -448,7 +474,7 @@
                     <stop offset="0%" stop-color="rgba(20, 184, 166, 0.16)"/>
                     <stop offset="100%" stop-color="transparent"/>
                 </radialGradient>
-                <pattern id=" tacticalGrid" width="70" height="70" patternUnits="userSpaceOnUse">
+                <pattern id="tacticalGrid" width="70" height="70" patternUnits="userSpaceOnUse">
                     <path d="M 70 0 L 0 0 0 70" fill="none" stroke="rgba(20, 184, 166, 0.05)" stroke-width="1"/>
                 </pattern>
             </defs>
